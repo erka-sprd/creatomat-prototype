@@ -88,6 +88,12 @@ type MobileDockProps = {
     onFinish: () => void
     onUnselect: () => void
     /**
+     * The print technique switcher, on the dock's left edge across from Done
+     * while an element is selected. Left out where the technique isn't the
+     * user's to switch (as the desktop bottom row) — Done then stays centred.
+     */
+    techniqueSwitcher?: ReactNode
+    /**
      * Out of sight while an embroidery message or loader takes its place —
      * the phone's counterpart of the desktop bottom row's `hidden`: it slides
      * down off the screen as the message slides up, and coming back waits
@@ -163,6 +169,7 @@ export default function MobileDock({
     onTemplatesClick,
     onFinish,
     onUnselect,
+    techniqueSwitcher,
     hidden = false,
     swapDelayMs = 0,
 }: MobileDockProps) {
@@ -203,7 +210,10 @@ export default function MobileDock({
             ref={dockRef}
             aria-hidden={hidden}
             className={
-                "dlg:hidden fixed bottom-2 left-1/2 z-40 flex w-full max-w-[400px] -translate-x-1/2 items-center justify-center gap-1 px-2 pb-[env(safe-area-inset-bottom)] transition-[translate] duration-300 ease-out motion-reduce:transition-none " +
+                "dlg:hidden fixed bottom-2 left-1/2 z-40 flex w-full -translate-x-1/2 items-center justify-center gap-1 px-2 pb-[env(safe-area-inset-bottom)] transition-[translate] duration-300 ease-out motion-reduce:transition-none " +
+                // The main dock is capped; the switcher + Done row spans the
+                // screen, so the two sit on its edges as the editor bar does.
+                (inspectorMode && techniqueSwitcher ? "" : "max-w-[400px] ") +
                 (hidden ? "pointer-events-none translate-y-[calc(100%+2rem)]" : "translate-y-0")
             }
             style={{ transitionDelay: hidden ? "0ms" : `${swapDelayMs}ms` }}
@@ -211,8 +221,15 @@ export default function MobileDock({
             {inspectorMode ? (
                 <div
                     key="unselect"
-                    className="animate-in fade-in slide-in-from-bottom-4 flex h-[70px] items-center duration-200"
+                    className={
+                        "animate-in fade-in slide-in-from-bottom-4 flex h-[70px] items-center duration-200 " +
+                        // px-[13px]: the 44px pills sit centred in the 70px row,
+                        // 13px over its edge below — the same again at the sides,
+                        // so their side gaps match the gap under them.
+                        (techniqueSwitcher ? "w-full justify-between px-[13px]" : "")
+                    }
                 >
+                    {techniqueSwitcher}
                     <button
                         type="button"
                         onClick={onUnselect}

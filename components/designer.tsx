@@ -127,7 +127,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { EditorBar } from "@/components/ui/editor-bar"
 import { GraphicEditorBar } from "@/components/ui/editor-bar/GraphicEditorBar"
 import { WedgeSlider } from "@/components/ui/editor-bar/WedgeSlider"
-import { MergedBottomRow } from "@/components/merged-bottom-row"
+import { MergedBottomRow, TechniqueSwitcher } from "@/components/merged-bottom-row"
 import {
   ScopedDialog,
   ScopedDialogClose,
@@ -2586,6 +2586,9 @@ export default function Designer({
         // Same reason as the sheet: the mobile editor bar floats over the
         // canvas, so a tap on it must not read as a tap away from the text.
         target.closest("[data-mobile-editor-bar]") ||
+        // The print technique switcher beside the dock's Done, and its menu
+        // (portalled): it shows only while something is selected.
+        target.closest("[data-mobile-technique-switcher]") ||
         // The thin-line warning (its "See solutions" included) and the popover
         // it opens (portalled to <body>, its backdrop included): reading it,
         // or closing it, leaves the selection as it was.
@@ -10339,6 +10342,18 @@ export default function Designer({
           setSelectedTextId(null)
           setSelectedGraphicId(null)
         }}
+        // The desktop bottom row's switcher, beside Done: the same switch and
+        // the same gate (none in the DTF version or CS mode).
+        techniqueSwitcher={
+          mergedDesigner && !dtf && !csMode ? (
+            <TechniqueSwitcher
+              value={printTechnique}
+              onChange={setPrintTechnique}
+              embroiderySupported={embroiderySupported}
+              compact
+            />
+          ) : undefined
+        }
         hidden={mobileDockHidden}
         swapDelayMs={SWAP_DELAY_MS}
       />

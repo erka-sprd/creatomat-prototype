@@ -31,6 +31,8 @@ import {
 //   (ScrollBlur).
 
 const BOX = "h-14 rounded-full bg-white shadow-xs"
+// The phone's switcher, beside the dock's Done pill: Done's 44px height.
+const BOX_COMPACT = "h-11 rounded-full bg-white shadow-xs"
 // The switcher's menu: a card, not a pill.
 const MENU_RADIUS = "rounded-[10px]"
 // Slack for "at the zoom's limit": the zoom eases between stops, so it lands a
@@ -928,10 +930,13 @@ export function TechniqueSwitcher({
   embroiderySupported,
   pinnedOpen = false,
   confirmed = false,
+  compact = false,
 }: {
   value: "standard" | "embroidery"
   onChange: (technique: "standard" | "embroidery") => void
   embroiderySupported: boolean
+  /** Done's height instead of the bottom row's — the phone's dock (MobileDock). */
+  compact?: boolean
   /** Holds the menu open — for the handoff, which shows it without a click. */
   pinnedOpen?: boolean
   /** A green tick in the technique icon's place — confirming a switch just made. */
@@ -943,6 +948,11 @@ export function TechniqueSwitcher({
     if (!pinnedOpen) setOpenState(next)
   }
   const current = embroiderySupported ? value : "standard"
+  const box = compact ? BOX_COMPACT : BOX
+  // The phone's switcher lives in the dock only while an element is selected,
+  // so a tap on it (or its portalled menu) must not read as a tap away from it
+  // — the designer's outside-click deselect skips this marker.
+  const keepSelection = compact ? { "data-mobile-technique-switcher": "" } : {}
 
   const button = (
     <button
@@ -980,7 +990,7 @@ export function TechniqueSwitcher({
     return (
       <div className="relative">
         <div className={`absolute bottom-full left-0 z-[100] mb-2 ${menuClass}`}>{menuRows()}</div>
-        <div className={BOX} style={{ padding: STRIP_PADDING_PX }}>
+        <div className={box} style={{ padding: STRIP_PADDING_PX }}>
           {button}
         </div>
       </div>
@@ -993,7 +1003,7 @@ export function TechniqueSwitcher({
           holds its tiles — the button then greys like a tile on hover, and
           while its menu is open. The menu lines up with the pill. */}
       <Popover.Anchor asChild>
-        <div className={BOX} style={{ padding: STRIP_PADDING_PX }}>
+        <div className={box} style={{ padding: STRIP_PADDING_PX }} {...keepSelection}>
           <Popover.Trigger asChild>{button}</Popover.Trigger>
         </div>
       </Popover.Anchor>
@@ -1003,6 +1013,7 @@ export function TechniqueSwitcher({
           align="start"
           sideOffset={8}
           className={`z-[100] ${menuClass}`}
+          {...keepSelection}
         >
           {menuRows()}
         </Popover.Content>
