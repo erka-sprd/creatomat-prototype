@@ -393,7 +393,7 @@
   }
 }
 .dock-technique-in {
-  animation: dock-technique-in 150ms cubic-bezier(0.34, 1.4, 0.64, 1) 300ms backwards;
+  animation: dock-technique-in 300ms cubic-bezier(0.34, 1.4, 0.64, 1) 300ms backwards;
 }
 @media (prefers-reduced-motion: reduce) {
   .dock-technique-in {
