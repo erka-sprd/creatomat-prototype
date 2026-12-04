@@ -4,13 +4,25 @@ import MobileDrawer from "@/components/mobile/mobile-drawer"
 import SoldOutStrike from "@/components/sold-out-strike"
 
 // Mobile product-color drawer — replica of create-omat's mobile appearance
-// panel: a full-height bottom sheet with a centered 4-column swatch grid
-// (AppearanceGridBase grid-cols-4). Picking a color applies it and closes.
+// panel (DesignerActionHeader's ResponsiveDialog → AppearancePanelMobile →
+// AppearanceGridBase → AppearanceItem), measured against the running app:
+//   - sheet 32px short of the top (DRAWER_DEFAULT_HEIGHT), titled like the
+//     header's pill
+//   - the grid centred between two flex-1 spacers, max 500px wide, edge to
+//     edge (the kit drawer body has no padding), 4 columns, 12px gaps — it
+//     scrolls once the colours don't fit
+//   - each colour a tile: the product's front view in that colour, square,
+//     over its name (12px medium); 8px corners, 1px border, 6px/4px padding
+//   - the chosen one framed black on the kit's neutral-100
+//   - sold out: image at 60%, name in neutral-500, the kit-grey strike
+// Picking a colour applies it and closes the sheet, as there.
 
 export type MobileColorOption = {
     id: string
     name: string
     color: string
+    /** The product's front view in this colour. */
+    image: string
     /** Every size in this colour is gone — not selectable, struck through. */
     soldOut?: boolean
 }
@@ -21,6 +33,75 @@ type MobileColorDrawerProps = {
     options: MobileColorOption[]
     activeIndex: number
     onSelect: (index: number) => void
+}
+
+// create-omat's images pulse on neutral-200 until loaded (data-loaded).
+const markLoaded = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    e.currentTarget.dataset.loaded = "true"
+}
+
+function ColorTile({
+    option,
+    selected,
+    onClick,
+}: {
+    option: MobileColorOption
+    selected: boolean
+    onClick: () => void
+}) {
+    const soldOut = option.soldOut === true
+    // The name is the tooltip and the accessible name; a sold-out tile adds the
+    // reason, since the dimming and the strike mean nothing to a screen reader.
+    const label = soldOut ? `${option.name}, out of stock` : option.name
+    return (
+        <button
+            type="button"
+            disabled={soldOut}
+            onClick={onClick}
+            title={label}
+            aria-label={label}
+            className={
+                "group relative flex w-full flex-col items-center gap-1.5 rounded-[8px] border px-1 py-1.5 text-[#171717] transition-colors duration-200 " +
+                // A disabled button still matches :hover/:active, so without this
+                // guard a sold-out tile kept the pointer and the highlight.
+                (soldOut
+                    ? "cursor-not-allowed "
+                    : "cursor-pointer hover:bg-[var(--sprd-neutral-200)] active:bg-[var(--sprd-neutral-200)] ") +
+                (selected ? "border-black bg-[var(--sprd-neutral-100)]" : "border-transparent")
+            }
+        >
+            <img
+                src={option.image}
+                alt={option.name}
+                width={50}
+                height={50}
+                draggable={false}
+                data-loaded="false"
+                onLoad={markLoaded}
+                onError={markLoaded}
+                className={
+                    "aspect-square w-full object-contain data-[loaded=false]:animate-pulse data-[loaded=false]:bg-[var(--sprd-neutral-200)] " +
+                    // Only the image fades, so the frame and the strike stay crisp.
+                    (soldOut ? "opacity-60" : "")
+                }
+            />
+            <div
+                className={
+                    "block text-center text-xs font-medium " +
+                    (soldOut
+                        ? "text-[var(--sprd-neutral-500)]"
+                        : selected
+                          ? "text-black"
+                          : "")
+                }
+            >
+                {option.name}
+            </div>
+            {soldOut && (
+                <SoldOutStrike className="border-[color:var(--sprd-neutral-300)] text-[color:var(--sprd-neutral-400)]" />
+            )}
+        </button>
+    )
 }
 
 export default function MobileColorDrawer({
@@ -34,69 +115,27 @@ export default function MobileColorDrawer({
         <MobileDrawer
             open={open}
             onOpenChange={onOpenChange}
-            title="Product color"
-            heightClassName="h-full"
+            title="Color"
+            heightClassName="h-full max-h-[calc(100%-32px)]"
         >
-            <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-6 pb-[env(safe-area-inset-bottom)]">
-                        <div className="grid w-full max-w-[500px] grid-cols-4 justify-center gap-3">
-                            {options.map((option, index) => {
-                                const active = index === activeIndex
-                                const soldOut = option.soldOut === true
-                                return (
-                                    <button
-                                        key={option.id}
-                                        type="button"
-                                        disabled={soldOut}
-                                        // The dimming and the strike mean nothing to a screen
-                                        // reader, which is otherwise only told the button is
-                                        // disabled — so the reason goes in the label.
-                                        aria-label={
-                                            soldOut
-                                                ? `${option.name}, out of stock`
-                                                : option.name
-                                        }
-                                        onClick={() => {
-                                            onSelect(index)
-                                            onOpenChange(false)
-                                        }}
-                                        className={
-                                            "relative flex flex-col items-center gap-1.5 rounded-lg p-2 " +
-                                            // A disabled button still matches :active, so without
-                                            // this guard an unselectable swatch kept the pointer
-                                            // cursor and the press highlight — reading as available.
-                                            (soldOut
-                                                ? "cursor-not-allowed"
-                                                : "cursor-pointer active:bg-neutral-100")
-                                        }
-                                    >
-                                        <span
-                                            className={
-                                                "inline-block size-10 rounded-full border border-black/10 " +
-                                                (active
-                                                    ? "ring-2 ring-black ring-offset-2 "
-                                                    : "") +
-                                                // Only the swatch itself is faded, so the frame and
-                                                // the strike stay crisp.
-                                                (soldOut ? "opacity-60" : "")
-                                            }
-                                            style={{ backgroundColor: option.color }}
-                                            aria-hidden
-                                        />
-                                        <span
-                                            className={
-                                                "w-full truncate text-center text-[11px] leading-tight capitalize " +
-                                                (soldOut
-                                                    ? "text-neutral-500"
-                                                    : "text-neutral-700")
-                                            }
-                                        >
-                                            {option.name}
-                                        </span>
-                                        {soldOut && <SoldOutStrike />}
-                                    </button>
-                                )
-                            })}
+            <div className="flex h-full w-full flex-col items-center justify-between gap-4 pb-[env(safe-area-inset-bottom)]">
+                <div className="flex-1" />
+                <div className="max-w-[500px]">
+                    <div role="listbox" aria-label="Color" className="grid w-full grid-cols-4 justify-center gap-3">
+                        {options.map((option, index) => (
+                            <ColorTile
+                                key={option.id}
+                                option={option}
+                                selected={index === activeIndex}
+                                onClick={() => {
+                                    onSelect(index)
+                                    onOpenChange(false)
+                                }}
+                            />
+                        ))}
+                    </div>
                 </div>
+                <div className="flex-1" />
             </div>
         </MobileDrawer>
     )

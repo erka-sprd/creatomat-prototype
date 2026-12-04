@@ -10527,6 +10527,8 @@ export default function Designer({
           id: a.id,
           name: a.name,
           color: a.color,
+          // The front view in this colour — create-omat's tiles show views[0].
+          image: a.views[0]?.image ?? a.image,
           // Same source of truth as the desktop swatches: every size in this
           // colour gone means the colour cannot be ordered at all.
           soldOut: isColorSoldOut(index),
