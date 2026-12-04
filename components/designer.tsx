@@ -2653,7 +2653,7 @@ export default function Designer({
 
   // Kept across a refresh, until the user removes it (lib/canvas-persist), as
   // create-omat's localStorage autosave: what's on the print areas, the product
-  // and its colour, and the print technique. A ?product= deep link starts
+  // and its colour, the view (front, back…), and the print technique. A ?product= deep link starts
   // fresh instead. The elements land once the saved product is the one
   // loaded, after the carry above, so a switch from the default can't remap
   // them; saving starts only after that, so the empty first render can't wipe
@@ -2662,10 +2662,14 @@ export default function Designer({
   type SavedCanvas = {
     product: { id: string; appearanceId?: string }
     technique: "standard" | "embroidery"
+    viewId?: string
     texts: TextElement[]
     graphics: GraphicElement[]
   }
   const [pendingCanvas, setPendingCanvas] = useState<SavedCanvas | null>(null)
+  // The saved view, for the colour/view reset below to take instead of the
+  // product's default; it may run in the same commit, after this one.
+  const restoredViewRef = useRef<string | null>(null)
   const [canvasRestored, setCanvasRestored] = useState(false)
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("product")) {
@@ -2691,6 +2695,13 @@ export default function Designer({
     if (!pendingCanvas || productData?.id !== pendingCanvas.product.id) return
     setTextElements(pendingCanvas.texts)
     setGraphicElements(pendingCanvas.graphics)
+    const view = pendingCanvas.viewId
+    if (view && productData.views.some(v => v.id === view)) {
+      restoredViewRef.current = view
+      setActiveViewId(view)
+      // Only for this restore: a later product switch takes its default view.
+      setTimeout(() => (restoredViewRef.current = null))
+    }
     zCounterRef.current = Math.max(
       zCounterRef.current,
       ...pendingCanvas.texts.map(t => t.z),
@@ -2708,13 +2719,22 @@ export default function Designer({
       const saved: SavedCanvas = {
         product: { id: productData.id, appearanceId: productData.appearances[activeColorIndex]?.id },
         technique: printTechnique,
+        viewId: activeViewId,
         texts: textElements,
         graphics,
       }
       saveSnapshot(canvasSnapshot, saved, graphics.map(g => g.src))
     }, CANVAS_SAVE_DEBOUNCE_MS)
     return () => clearTimeout(timer)
-  }, [canvasRestored, productData, activeColorIndex, printTechnique, textElements, graphicElements])
+  }, [
+    canvasRestored,
+    productData,
+    activeColorIndex,
+    activeViewId,
+    printTechnique,
+    textElements,
+    graphicElements,
+  ])
 
   // Document-level mousemove/up so dragging and resizing keep working when cursor leaves the element.
   useEffect(() => {
@@ -3395,7 +3415,14 @@ export default function Designer({
     let idx = wanted ? productData.appearances.findIndex(a => a.id === wanted) : -1
     if (idx < 0) idx = productData.appearances.findIndex(a => a.id === productData.defaultAppearanceId)
     setActiveColorIndex(idx >= 0 ? idx : 0)
-    setActiveViewId(productData.defaultViewId)
+    // A view brought back from before a refresh wins over the default, once.
+    const restoredView = restoredViewRef.current
+    restoredViewRef.current = null
+    setActiveViewId(
+      restoredView && productData.views.some(v => v.id === restoredView)
+        ? restoredView
+        : productData.defaultViewId
+    )
   }, [productData, selectedProduct?.appearanceId])
 
   const appearances = productData?.appearances ?? []
