@@ -229,7 +229,9 @@ export default function MobileDock({
                         (techniqueSwitcher ? "w-full justify-between px-[13px]" : "")
                     }
                 >
-                    {techniqueSwitcher}
+                    {techniqueSwitcher && (
+                        <div className="dock-technique-in">{techniqueSwitcher}</div>
+                    )}
                     <button
                         type="button"
                         onClick={onUnselect}

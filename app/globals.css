@@ -380,6 +380,27 @@
   }
 }
 
+/* Phone dock: the print technique switcher beside Done, once a design or text
+   is selected — it waits 300ms, then rises from below the screen's edge and
+   settles with a very slight overshoot. `backwards` holds it off-screen
+   through the delay. */
+@keyframes dock-technique-in {
+  from {
+    transform: translateY(calc(100% + 24px));
+  }
+  to {
+    transform: none;
+  }
+}
+.dock-technique-in {
+  animation: dock-technique-in 150ms cubic-bezier(0.34, 1.4, 0.64, 1) 300ms backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-technique-in {
+    animation: none;
+  }
+}
+
 /* Size-pill enter: pill grows width + bounce scale + opacity 0 → 1.
    Animating max-width + padding makes the row push neighbors smoothly. */
 @keyframes size-pill-pop {
