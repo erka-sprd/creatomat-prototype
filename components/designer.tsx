@@ -1376,7 +1376,12 @@ export default function Designer({
   // point (via the same cursor-anchor the wheel/pinch uses). Ignored on objects
   // so double-clicking text still enters edit mode.
   const handleCanvasDoubleClick = (e: React.MouseEvent) => {
-    if ((e.target as HTMLElement).closest("[data-text-element],[data-graphic-element]")) return
+    if (
+      (e.target as HTMLElement).closest(
+        "[data-text-element],[data-graphic-element],[data-selection-gizmo]"
+      )
+    )
+      return
     const el = canvasScrollRef.current
     if (!el) return
     const rect = el.getBoundingClientRect()
@@ -2589,6 +2594,8 @@ export default function Designer({
         // The print technique switcher beside the dock's Done, and its menu
         // (portalled): it shows only while something is selected.
         target.closest("[data-mobile-technique-switcher]") ||
+        // The phone's selection handles, drawn outside the canvas (gizmoBox).
+        target.closest("[data-selection-gizmo]") ||
         // The thin-line warning (its "See solutions" included) and the popover
         // it opens (portalled to <body>, its backdrop included): reading it,
         // or closing it, leaves the selection as it was.
@@ -3376,6 +3383,60 @@ export default function Designer({
     setCreatomatContainer(creatomatRef.current)
     setCanvasSectionEl(canvasSectionRef.current)
   }, [])
+
+  // Phone: the selection frame, its corner handles and the rotate/move buttons
+  // are drawn outside the pinch transform, like the trash — inside it they were
+  // scaled up and back down (--inv-zoom), so they went blurry and changed size
+  // while the zoom eased. This is the selected object's unrotated box on
+  // screen, in the canvas section's coordinates, followed every frame (pinch,
+  // pan, the snap back to fit, drags) and only set when it moves.
+  const [gizmoBox, setGizmoBox] = useState<{
+    cx: number
+    cy: number
+    w: number
+    h: number
+    rot: number
+  } | null>(null)
+  const selectedRotationRef = useRef(0)
+  selectedRotationRef.current =
+    (selectedTextId
+      ? textElements.find(t => t.id === selectedTextId)?.rotation
+      : graphicElements.find(g => g.id === selectedGraphicId)?.rotation) ?? 0
+  useLayoutEffect(() => {
+    const id = selectedTextId ?? selectedGraphicId
+    if (!isDlgMobile || !id) {
+      setGizmoBox(null)
+      return
+    }
+    let raf = 0
+    let last = ""
+    const tick = () => {
+      raf = requestAnimationFrame(tick)
+      const node = (selectedTextId ? textElementRefs : graphicElementRefs).current[id]
+      const section = canvasSectionRef.current
+      if (!node?.isConnected || !section) {
+        if (last) setGizmoBox(null)
+        last = ""
+        return
+      }
+      const r = node.getBoundingClientRect()
+      const s = section.getBoundingClientRect()
+      const z = canvasScaleRef.current || 1
+      const next = {
+        cx: r.left + r.width / 2 - s.left,
+        cy: r.top + r.height / 2 - s.top,
+        w: node.offsetWidth * z,
+        h: node.offsetHeight * z,
+        rot: selectedRotationRef.current,
+      }
+      const key = Object.values(next).map(v => v.toFixed(2)).join()
+      if (key === last) return
+      last = key
+      setGizmoBox(next)
+    }
+    tick()
+    return () => cancelAnimationFrame(raf)
+  }, [isDlgMobile, selectedTextId, selectedGraphicId])
 
   // Collapse the desktop dock (left column) labels into tooltips when the
   // creatomat container gets narrow.
@@ -6989,7 +7050,8 @@ export default function Designer({
                                 resize: "none",
                                 overflow: "hidden",
                                 whiteSpace: "pre",
-                                boxShadow: selectionFrameShadow,
+                                // Phone: the frame is the gizmo overlay's.
+                                boxShadow: isDlgMobile ? undefined : selectionFrameShadow,
                                 // Glyphs (and the ring with them) clip at the
                                 // print-area edge like every other content.
                                 clipPath: contentClipPath("text", el),
@@ -7076,7 +7138,8 @@ export default function Designer({
                             {/* Resize handles stay available while editing. startResize
                                 preventDefaults, so the textarea keeps focus (editing
                                 is not exited). Hidden while the text is being moved. */}
-                            {draggingElId !== el.id &&
+                            {!isDlgMobile &&
+                              draggingElId !== el.id &&
                               resizeHandleCorners(el.id).map(corner => {
                               const cursor =
                                 corner === "nw" || corner === "se"
@@ -7098,7 +7161,7 @@ export default function Designer({
                                 />
                               )
                             })}
-                            {draggingElId !== el.id && resizingElId !== el.id && (
+                            {!isDlgMobile && draggingElId !== el.id && resizingElId !== el.id && (
                               <SelectionBottomHandles
                                 warning={thinLineShown}
                                 onRotateStart={e => startRotate(e, el)}
@@ -7164,7 +7227,7 @@ export default function Designer({
                           transform: `rotate(${el.rotation ?? 0}deg)`,
                           transformOrigin: "center",
                           boxShadow:
-                            selectedTextId === el.id && draggingElId !== el.id
+                            !isDlgMobile && selectedTextId === el.id && draggingElId !== el.id
                               ? selectionFrameShadow
                               : undefined,
                           ...selectionToneStyle,
@@ -7220,7 +7283,8 @@ export default function Designer({
                         </span>
                         {renderHoopGuide(el.id)}
                         {renderEmbroideryMaxSizeNotice(el.id)}
-                        {selectedTextId === el.id &&
+                        {!isDlgMobile &&
+                          selectedTextId === el.id &&
                           draggingElId !== el.id &&
                           resizeHandleCorners(el.id).map(corner => {
                             const cursor =
@@ -7243,7 +7307,7 @@ export default function Designer({
                               />
                             )
                           })}
-                        {selectedTextId === el.id && draggingElId !== el.id && resizingElId !== el.id && (
+                        {!isDlgMobile && selectedTextId === el.id && draggingElId !== el.id && resizingElId !== el.id && (
                           <SelectionBottomHandles
                             warning={thinLineShown}
                             onRotateStart={e => startRotate(e, el)}
@@ -7278,7 +7342,7 @@ export default function Designer({
                         transform: `rotate(${el.rotation ?? 0}deg)`,
                         transformOrigin: "center",
                         boxShadow:
-                          selectedGraphicId === el.id && draggingElId !== el.id
+                          !isDlgMobile && selectedGraphicId === el.id && draggingElId !== el.id
                             ? selectionFrameShadow
                             : undefined,
                         // Tone changes (selectionTone) ease rather than snap.
@@ -7321,7 +7385,8 @@ export default function Designer({
                       />
                       {renderHoopGuide(el.id)}
                       {renderEmbroideryMaxSizeNotice(el.id)}
-                      {selectedGraphicId === el.id &&
+                      {!isDlgMobile &&
+                        selectedGraphicId === el.id &&
                         draggingElId !== el.id &&
                         resizeHandleCorners(el.id).map(corner => {
                           const cursor =
@@ -7344,7 +7409,8 @@ export default function Designer({
                             />
                           )
                         })}
-                      {selectedGraphicId === el.id &&
+                      {!isDlgMobile &&
+                        selectedGraphicId === el.id &&
                         draggingElId !== el.id &&
                         resizingElId !== el.id &&
                         !handlesHiddenForIssue(el.id) && (
@@ -7379,6 +7445,81 @@ export default function Designer({
                       />,
                       document.body
                     )}
+                  {/* Phone: the selection frame, corner handles and rotate/move
+                      buttons, portaled outside the pinch transform as the trash
+                      is (gizmoBox) — sharp and one size at any zoom. Same
+                      conditions and handlers as the in-canvas ones desktop
+                      keeps; before the trash, so the trash stays on top. */}
+                  {isDlgMobile &&
+                    gizmoBox &&
+                    canvasSectionEl &&
+                    (() => {
+                      const text = selectedTextId
+                        ? textElements.find(t => t.id === selectedTextId)
+                        : undefined
+                      const graphic =
+                        !text && selectedGraphicId
+                          ? graphicElements.find(g => g.id === selectedGraphicId)
+                          : undefined
+                      const el = text ?? graphic
+                      if (!el || draggingElId === el.id) return null
+                      const kind = text ? "text" : "graphic"
+                      const bottomHandles =
+                        resizingElId !== el.id &&
+                        aiSizeCappedId !== el.id &&
+                        !(graphic && handlesHiddenForIssue(el.id))
+                      return createPortal(
+                        <div
+                          data-selection-gizmo="true"
+                          className="pointer-events-none absolute top-0 left-0 z-[1]"
+                          style={{
+                            width: gizmoBox.w,
+                            height: gizmoBox.h,
+                            transform: `translate(${gizmoBox.cx - gizmoBox.w / 2}px, ${
+                              gizmoBox.cy - gizmoBox.h / 2
+                            }px) rotate(${gizmoBox.rot}deg)`,
+                            ...selectionToneStyle,
+                          }}
+                        >
+                          <div
+                            className="absolute inset-0"
+                            style={{ boxShadow: selectionFrameShadow }}
+                          />
+                          {resizeHandleCorners(el.id).map(corner => {
+                            const pos =
+                              corner === "nw"
+                                ? "-top-[7.5px] -left-[7.5px]"
+                                : corner === "ne"
+                                  ? "-top-[7.5px] -right-[7.5px]"
+                                  : corner === "sw"
+                                    ? "-bottom-[7.5px] -left-[7.5px]"
+                                    : "-bottom-[7.5px] -right-[7.5px]"
+                            return (
+                              <span
+                                key={corner}
+                                onPointerDown={e => startResize(e, el, corner, kind)}
+                                className={`pointer-events-auto absolute ${pos} z-30 block size-[15px] touch-none rounded-full border-2 ${cornerHandleColor} bg-white transition-colors duration-300 ease-out`}
+                              />
+                            )
+                          })}
+                          {bottomHandles && (
+                            <SelectionBottomHandles
+                              warning={thinLineShown}
+                              onRotateStart={e => startRotate(e, el, kind)}
+                              onMoveStart={e => {
+                                e.stopPropagation()
+                                // While editing, startTextMove keeps the
+                                // textarea focused, as in the canvas.
+                                if (text && editingTextId === text.id) startTextMove(e, text)
+                                else if (text) startTextDrag(e, text)
+                                else if (graphic) startGraphicDrag(e, graphic)
+                              }}
+                            />
+                          )}
+                        </div>,
+                        canvasSectionEl
+                      )
+                    })()}
                   {/* create-omat's trashcan button above the selection. Portaled
                       into the canvas section (outside the zoom transforms) on the
                       canvas objects' level — like the rotate and move handles,
