@@ -44,10 +44,11 @@ export function GridTagList({
                 <button
                     type="button"
                     onClick={() => onShowAllChange(!showAll)}
-                    className="flex cursor-pointer items-center gap-0.5 text-xs text-neutral-600"
+                    className="flex cursor-pointer items-center gap-0.5 text-xs text-[var(--sprd-neutral-600)]"
                 >
                     {showAll ? "See less" : "See more"}
-                    <ChevronIcon className={cn("size-6", showAll && "rotate-180")} />
+                    {/* The kit's Chevron is 1em, so it follows the 12px label. */}
+                    <ChevronIcon className={cn("size-[1em]", showAll && "rotate-180")} />
                 </button>
             )}
         </div>
