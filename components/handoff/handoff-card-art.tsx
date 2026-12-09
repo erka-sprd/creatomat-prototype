@@ -11,7 +11,7 @@
  * prices, the contact details — never typed in.
  */
 
-import { useEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { ChevronDown, Phone } from "lucide-react"
 import { buildTiles } from "product-catalog-client"
 import { BULK_EMAIL, BULK_ORDER_STRINGS, BULK_PURPLE } from "@/components/bulk-order-note"
@@ -19,7 +19,7 @@ import { PRINT_TOO_LARGE_LABEL, SELECTION_TONE } from "@/lib/designer-constants"
 import { CONTACT_OPTIONS } from "@/components/help-menu"
 import { ZOOM_ICON_PATH } from "@/lib/designer-constants"
 import { loadCatalog } from "@/lib/catalog"
-import RailDeliveryLine from "@/components/us-delivery/rail-delivery-line"
+import { RailTruckIcon } from "@/components/us-delivery/rail-delivery-line"
 import { formatDeliveryWindow } from "@/lib/delivery"
 import { getUsStateName, stateExtraDays } from "@/lib/us-states"
 import {
@@ -670,28 +670,134 @@ export function PrintQualityArt() {
 // The rail's own delivery line, stepping through what it says on the US
 // store: asking for the state, then naming a near one and a far one — whose
 // dates land later (stateExtraDays).
+//
+// The truck and the sentence stay put; only the words that change move, each
+// rolling up in its own slot like a split-flap counter, and each slot easing
+// to its new word's width. The slots start one after another, left to right —
+// a small cascade rather than one block swap. Words that don't change (the
+// date from "Enter state" to Texas) don't move at all.
 const US_STATE_STEPS: (string | undefined)[] = [undefined, "TX", "AK"]
-const US_STATE_STEP_MS = 1800
+const US_STATE_HOLD_MS = 2400
+const US_STATE_ROLL_MS = 760
+const US_STATE_ROLL_EASE = "cubic-bezier(0.22, 1, 0.36, 1)"
+const US_STATE_STAGGER_MS = 70
+const US_STATE_LINE_PX = 24
+
+type RollSlot = { values: string[]; underline?: boolean }
+
+/**
+ * One word's slot. `values` is the word at every step, plus the first again at
+ * the end, so the loop always rolls forwards; runs of the same word collapse,
+ * so an unchanged word stays still.
+ */
+function Roll({
+  values,
+  pos,
+  delayMs,
+  animate,
+  underline,
+}: RollSlot & { pos: number; delayMs: number; animate: boolean }) {
+  const column: string[] = []
+  const at: number[] = []
+  for (const v of values) {
+    if (column[column.length - 1] !== v) column.push(v)
+    at.push(column.length - 1)
+  }
+  const index = at[pos] ?? 0
+  const items = useRef<(HTMLSpanElement | null)[]>([])
+  const [widths, setWidths] = useState<number[]>([])
+  useLayoutEffect(() => {
+    setWidths(items.current.map(el => el?.offsetWidth ?? 0))
+    // The words are fixed for the page's life.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  const transition = (prop: string) =>
+    animate ? `${prop} ${US_STATE_ROLL_MS}ms ${US_STATE_ROLL_EASE} ${delayMs}ms` : "none"
+  return (
+    <span
+      className="relative inline-block overflow-hidden align-top"
+      style={{
+        height: US_STATE_LINE_PX,
+        width: widths[index] || undefined,
+        transition: transition("width"),
+        // Softens the words as they cross the slot's top and bottom edges.
+        maskImage: "linear-gradient(transparent, #000 22%, #000 78%, transparent)",
+      }}
+    >
+      <span
+        className="flex flex-col"
+        style={{
+          transform: `translateY(${-index * US_STATE_LINE_PX}px)`,
+          transition: transition("transform"),
+        }}
+      >
+        {column.map((word, i) => (
+          <span
+            key={i}
+            ref={el => {
+              items.current[i] = el
+            }}
+            className={`block w-max whitespace-pre ${underline ? "underline" : ""}`}
+            style={{ height: US_STATE_LINE_PX, lineHeight: `${US_STATE_LINE_PX}px` }}
+          >
+            {word}
+          </span>
+        ))}
+      </span>
+    </span>
+  )
+}
 
 export function UsStateArt() {
   const reduced = useReducedMotion()
-  const [step, setStep] = useState(0)
+  const n = US_STATE_STEPS.length
+  // 0..n: n is the first step again, reached by rolling forwards; it then
+  // snaps back to 0 with no transition, where every word is the same.
+  const [pos, setPos] = useState(0)
+  const [snapping, setSnapping] = useState(false)
   useEffect(() => {
     if (reduced) return
-    const t = window.setInterval(
-      () => setStep(s => (s + 1) % US_STATE_STEPS.length),
-      US_STATE_STEP_MS
-    )
-    return () => window.clearInterval(t)
-  }, [reduced])
-  const state = US_STATE_STEPS[reduced ? 0 : step]
+    if (pos === n) {
+      const settle = US_STATE_ROLL_MS + 2 * US_STATE_STAGGER_MS + 40
+      const t = window.setTimeout(() => {
+        setSnapping(true)
+        setPos(0)
+      }, settle)
+      return () => window.clearTimeout(t)
+    }
+    const t = window.setTimeout(() => setPos(p => p + 1), US_STATE_HOLD_MS)
+    return () => window.clearTimeout(t)
+  }, [pos, n, reduced])
+  useEffect(() => {
+    if (!snapping) return
+    // Transitions back on after the snap has painted.
+    const raf = requestAnimationFrame(() => requestAnimationFrame(() => setSnapping(false)))
+    return () => cancelAnimationFrame(raf)
+  }, [snapping])
+
+  const loop = [...US_STATE_STEPS, US_STATE_STEPS[0]]
+  const slots: RollSlot[] = [
+    { values: loop.map(s => formatDeliveryWindow(new Date(), stateExtraDays(s))) },
+    { values: loop.map(s => (s ? " to " : " · ")) },
+    { values: loop.map(s => getUsStateName(s) ?? "Enter state"), underline: true },
+  ]
+  const animate = !reduced && !snapping
+
   return (
     <div className={`${ART} flex items-center justify-center`} aria-hidden="true">
-      <div className="pointer-events-none rounded-full bg-white px-4 py-2 shadow-xs">
-        <RailDeliveryLine
-          dateWindow={formatDeliveryWindow(new Date(), stateExtraDays(state))}
-          us={{ stateName: getUsStateName(state), onOpen: () => {} }}
-        />
+      <div className="pointer-events-none flex h-10 items-center gap-1.5 rounded-full bg-white px-4 text-[14px] font-medium whitespace-nowrap text-black shadow-xs">
+        <RailTruckIcon />
+        <span className="flex">
+          {slots.map((slot, i) => (
+            <Roll
+              key={i}
+              {...slot}
+              pos={reduced ? 0 : pos}
+              delayMs={i * US_STATE_STAGGER_MS}
+              animate={animate}
+            />
+          ))}
+        </span>
       </div>
     </div>
   )

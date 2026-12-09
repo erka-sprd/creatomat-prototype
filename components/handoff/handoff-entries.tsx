@@ -244,7 +244,7 @@ export const ENTRIES: Entry[] = [
     problem:
       "“When will it get to me?” — US shoppers see one delivery date for the whole country, though far states and territories take longer.",
     created: "2026-12-09",
-    updated: { date: "December 9, 2026", time: "11:51 AM" },
+    updated: { date: "December 9, 2026", time: "12:01 PM" },
     status: "live",
     tint: TINTS.teal,
   },
