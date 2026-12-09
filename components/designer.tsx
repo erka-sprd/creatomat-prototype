@@ -25,13 +25,14 @@ import {
 import { hasImageDrag, readImageDrag, startImageDrag } from "@/lib/canvas-drop"
 import { ResizeSizeLabels } from "@/components/resize-size-labels"
 import { formatDeliveryWindow } from "@/lib/delivery"
+import { getUsStateName, stateExtraDays } from "@/lib/us-states"
 import {
   embroideryHoopFillScale,
   embroideryHoopFitScale,
   embroideryMinSizeScale,
   embroideryHoopFrameFraction,
 } from "@/lib/embroidery-limits"
-import { buildCarryMap, carryBox, carryTextPoint } from "@/lib/design-carry"
+import { buildCarryMap, carryBox, carryTextPoint, type CarrySource } from "@/lib/design-carry"
 import { fromSavedSrc, loadSnapshot, saveSnapshot, toSavedSrc } from "@/lib/canvas-persist"
 import { IMAGE_SERVER_BASE, loadCatalog, modelImagesFor } from "@/lib/catalog"
 import { AI_MAX_PRINT_AREA_FRACTION, isAiImage } from "@/lib/graphics-library"
@@ -68,7 +69,6 @@ import { FREE_SHIPPING_THRESHOLD } from "@/lib/shipping"
 import {
   majorVolumeDiscountTiersForProduct,
   nextVolumeDiscountTier,
-  volumeDiscountMaxPercentage,
   volumeDiscountPercentage,
 } from "@/lib/volume-discount"
 import {
@@ -112,6 +112,7 @@ import MobileEditorBar, {
   type MobileEditorBarPanel,
 } from "@/components/mobile/mobile-editor-bar"
 import MobileMoreMenu from "@/components/mobile/mobile-more-menu"
+import UsDeliveryDialog from "@/components/us-delivery/us-delivery-dialog"
 import MobilePanelsDrawer from "@/components/mobile/mobile-panels-drawer"
 import MobileSizeSheet from "@/components/mobile/mobile-size-sheet"
 import MobileViewSwitcher from "@/components/mobile/mobile-view-switcher"
@@ -413,7 +414,17 @@ export default function Designer({
   startOnEmbroidery = false,
   embroideryResizeGuide = false,
   mergedDesigner = true,
+  usStore = false,
+  detectedShippingState,
 }: {
+  /**
+   * The /us storefront: delivery is quoted per US state, like create-omat's
+   * "Enter state" (feat/DEV-236082-us-delivery-state). The rail's delivery
+   * line asks for a state or names it, and opens "Delivery within the US".
+   */
+  usStore?: boolean
+  /** State the /us page detected for the visitor (geo header or ?state=). */
+  detectedShippingState?: string
   csMode?: boolean
   /**
    * ?dtf=true: the DTF version. Runs the embroidery preview flow — flatten,
@@ -2625,11 +2636,15 @@ export default function Designer({
   // destroying the orphaned print-area block with its children. The print
   // technique is intentionally NOT reset either — standard print is the
   // default, and the user's technique choice persists across products.
-  const carrySourceViewsRef = useRef<{ productId: string; views: StaticView[] } | null>(null)
+  const carrySourceViewsRef = useRef<({ productId: string } & CarrySource) | null>(null)
   useEffect(() => {
     const prev = carrySourceViewsRef.current
     carrySourceViewsRef.current = productData
-      ? { productId: productData.id, views: productData.views }
+      ? {
+          productId: productData.id,
+          views: productData.views,
+          printAreas: productData.printAreas,
+        }
       : null
     // Selection/edit state never survives the switch (ids may be dropped).
     setEditingTextId(null)
@@ -2644,7 +2659,7 @@ export default function Designer({
     // First load, or a re-derive of the same product (e.g. catalogue refresh):
     // nothing to remap.
     if (!prev || prev.productId === productData.id) return
-    const carryMap = buildCarryMap(prev.views, productData.views)
+    const carryMap = buildCarryMap(prev, productData)
     setGraphicElements(els =>
       els.flatMap(el => {
         const target = carryMap.get(el.printAreaId)
@@ -3397,13 +3412,17 @@ export default function Designer({
     h: number
     rot: number
   } | null>(null)
+  // Also the graphic up for Simplify review (not selected then): its
+  // Before/After and Cancel/Accept are drawn on this box too.
+  const reviewGraphicId = simplifyReview?.graphicId ?? null
   const selectedRotationRef = useRef(0)
   selectedRotationRef.current =
     (selectedTextId
       ? textElements.find(t => t.id === selectedTextId)?.rotation
-      : graphicElements.find(g => g.id === selectedGraphicId)?.rotation) ?? 0
+      : graphicElements.find(g => g.id === (selectedGraphicId ?? reviewGraphicId))?.rotation) ??
+    0
   useLayoutEffect(() => {
-    const id = selectedTextId ?? selectedGraphicId
+    const id = selectedTextId ?? selectedGraphicId ?? reviewGraphicId
     if (!isDlgMobile || !id) {
       setGizmoBox(null)
       return
@@ -3436,7 +3455,7 @@ export default function Designer({
     }
     tick()
     return () => cancelAnimationFrame(raf)
-  }, [isDlgMobile, selectedTextId, selectedGraphicId])
+  }, [isDlgMobile, selectedTextId, selectedGraphicId, reviewGraphicId])
 
   // Collapse the desktop dock (left column) labels into tooltips when the
   // creatomat container gets narrow.
@@ -5510,14 +5529,6 @@ export default function Designer({
     setSizeQuantities(prev => ({ ...prev, [size]: Math.max(0, Math.floor(qty) || 0) }))
   }
 
-  // Tier hint string driven by current totalSelected and the real discount scale
-  // OF THIS PRODUCT — every scale has its own thresholds and ceiling.
-  const discountTierHint = (() => {
-    const nextTier = nextVolumeDiscountTier(totalSelected, productId)
-    if (nextTier) return `From ${nextTier.from} items -${nextTier.percentage}% reduction`
-    return `${volumeDiscountMaxPercentage(productId)}% reduction applied`
-  })()
-
   // The trigger never changes: the selection is reported by the CTA's count
   // instead, so the label stays put.
   const sizeButtonLabel = <span className="min-w-0 truncate">Select size &amp; quantity</span>
@@ -5562,7 +5573,15 @@ export default function Designer({
   const unitPrice = BASE_PRICE + decoratedPrintAreaTotal
   // Delivery estimate counted from today, not a fixed date. Memoised so it is
   // computed once per mount instead of on every render of this large component.
-  const deliveryWindow = useMemo(() => formatDeliveryWindow(new Date()), [])
+  // /us: the state delivery is quoted for — starts as the detected one, then
+  // follows what the shopper picks in the dialog. Not persisted, as there.
+  const [shippingState, setShippingState] = useState(detectedShippingState)
+  const [usDeliveryOpen, setUsDeliveryOpen] = useState(false)
+  const shippingStateName = getUsStateName(shippingState)
+  const deliveryWindow = useMemo(
+    () => formatDeliveryWindow(new Date(), usStore ? stateExtraDays(shippingState) : 0),
+    [usStore, shippingState]
+  )
   // Re-measured whenever the name changes: the fade is only applied when the
   // title actually runs past the rail.
   useEffect(() => {
@@ -5581,9 +5600,6 @@ export default function Designer({
   const originalPrice = totalSelected > 0 ? unitPrice * totalSelected : unitPrice
   const discountPercent = getDiscountPercentage(totalSelected)
   const discountedPrice = originalPrice * (1 - discountPercent)
-
-  const formattedOriginalPrice = originalPrice.toFixed(2).replace(".", ",")
-  const formattedDiscountedPrice = discountedPrice.toFixed(2).replace(".", ",")
 
   // Per-item price shown in the rail + breakdown.
   const hypoDiscountedUnit = unitPrice * (1 - discountPercent)
@@ -6584,7 +6600,9 @@ export default function Designer({
               // which read as a "snap"), keeps the product clear of header /
               // dots / dock at rest, and still lets the zoomed product scroll
               // out across it to the screen edges.
-              className={`canvas-scroll absolute inset-0 z-0 flex touch-none overflow-auto overscroll-contain max-dlg:overflow-hidden max-dlg:pt-[60px] max-dlg:pb-[150px] dlg:transition-[bottom] dlg:duration-300 dlg:ease-out ${
+              // max-dlg:[container-type:size]: the canvas below sizes its
+              // width off this box's height (cqh) on a phone.
+              className={`canvas-scroll absolute inset-0 z-0 flex touch-none overflow-auto overscroll-contain max-dlg:overflow-hidden max-dlg:pt-[60px] max-dlg:pb-[150px] max-dlg:[container-type:size] dlg:transition-[bottom] dlg:duration-300 dlg:ease-out ${
                 zoom === 1 ? "dlg:[@media(max-height:900px)]:bottom-[50px]" : ""
               }`}
               onDoubleClick={handleCanvasDoubleClick}
@@ -6607,8 +6625,20 @@ export default function Designer({
                 // so a tall view still fits. No leftover space around it; the
                 // pinch transform below scales up from this fitted size.
                 // Desktop keeps 60% + 100px of the canvas, grown by its zoom.
+                // The width is capped at what the height allows too: with
+                // width 100% alone, a short box (a phone with its browser bars
+                // up) capped the height but kept the full width, so the box
+                // lost the canvas's shape — the product image stayed in shape
+                // in the middle (object-contain) while the print area and the
+                // designs, laid out in % of the box, stretched sideways.
                 ...(isDlgMobile
-                  ? { width: "100%", height: "auto", maxHeight: "100%" }
+                  ? {
+                      width: currentView
+                        ? `min(100%, calc(100cqh * ${currentView.canvas.width} / ${currentView.canvas.height}))`
+                        : "100%",
+                      height: "auto",
+                      maxHeight: "100%",
+                    }
                   : { height: `calc(${60 * zoom}% + ${100 * zoom}px)` }),
                 // Mobile zoom is a GPU transform on top of the (zoom-1) layout;
                 // pan is applied before the scale so it tracks fingers 1:1.
@@ -7690,23 +7720,9 @@ export default function Designer({
                       simplifyReview &&
                       visibleGraphicElements.find(g => g.id === simplifyReview.graphicId)
                     if (!el) return null
-                    // pointer-events-auto: the layer the elements sit in lets
-                    // clicks through to the canvas, as the elements do.
-                    return (
-                      <div
-                        className="pointer-events-auto absolute"
-                        style={{
-                          left: `${el.x}%`,
-                          top: `${el.y}%`,
-                          width: `${el.width}%`,
-                          height: `${el.height}%`,
-                          zIndex: designMaxZ + 3,
-                        }}
-                        onPointerDown={e => e.stopPropagation()}
-                        onMouseDown={e => e.stopPropagation()}
-                        onClick={e => e.stopPropagation()}
-                        onDoubleClick={e => e.stopPropagation()}
-                      >
+                    const stop = (e: React.SyntheticEvent) => e.stopPropagation()
+                    const controls = (
+                      <>
                         <div
                           aria-hidden="true"
                           className="absolute inset-0"
@@ -7748,6 +7764,52 @@ export default function Designer({
                             Accept
                           </KitButton>
                         </div>
+                      </>
+                    )
+                    // Phone: outside the pinch transform, on the graphic's
+                    // on-screen box (gizmoBox), so the controls keep their size
+                    // at any zoom — as the trash and the selection handles do.
+                    if (isDlgMobile) {
+                      if (!gizmoBox || !canvasSectionEl) return null
+                      return createPortal(
+                        <div
+                          data-selection-gizmo="true"
+                          className="pointer-events-auto absolute top-0 left-0 z-[1]"
+                          style={{
+                            width: gizmoBox.w,
+                            height: gizmoBox.h,
+                            transform: `translate(${gizmoBox.cx - gizmoBox.w / 2}px, ${
+                              gizmoBox.cy - gizmoBox.h / 2
+                            }px)`,
+                          }}
+                          onPointerDown={stop}
+                          onMouseDown={stop}
+                          onClick={stop}
+                          onDoubleClick={stop}
+                        >
+                          {controls}
+                        </div>,
+                        canvasSectionEl
+                      )
+                    }
+                    // pointer-events-auto: the layer the elements sit in lets
+                    // clicks through to the canvas, as the elements do.
+                    return (
+                      <div
+                        className="pointer-events-auto absolute"
+                        style={{
+                          left: `${el.x}%`,
+                          top: `${el.y}%`,
+                          width: `${el.width}%`,
+                          height: `${el.height}%`,
+                          zIndex: designMaxZ + 3,
+                        }}
+                        onPointerDown={stop}
+                        onMouseDown={stop}
+                        onClick={stop}
+                        onDoubleClick={stop}
+                      >
+                        {controls}
                       </div>
                     )
                   })()}
@@ -10131,10 +10193,31 @@ export default function Designer({
                   {/* Server and browser can straddle midnight in different
                       zones, so the rendered date is allowed to differ from the
                       SSR one rather than warning about it. */}
-                  <span suppressHydrationWarning>{deliveryWindow} or</span>
-                  <span className="text-[14px] text-black font-regular underline px-0 py-0">
-                    faster
-                  </span>
+                  {usStore ? (
+                    // create-omat's US keys: "{date} · <link>Enter state</link>"
+                    // until a state is known, then "{date} to <link>{state}</link>".
+                    // The link opens "Delivery within the US" either way.
+                    <span className="min-w-0">
+                      <span suppressHydrationWarning>
+                        {deliveryWindow}
+                        {shippingStateName ? " to " : " · "}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setUsDeliveryOpen(true)}
+                        className="cursor-pointer text-[14px] font-medium text-black underline"
+                      >
+                        {shippingStateName ?? "Enter state"}
+                      </button>
+                    </span>
+                  ) : (
+                    <>
+                      <span suppressHydrationWarning>{deliveryWindow} or</span>
+                      <span className="text-[14px] text-black font-regular underline px-0 py-0">
+                        faster
+                      </span>
+                    </>
+                  )}
                 </span>
 
                 <span className="flex items-center gap-1.5 text-[14px] text-black py-0.5 rounded-xs text-left px-0 font-medium">
@@ -10541,7 +10624,27 @@ export default function Designer({
         onOpenChange={setMobileMoreMenuOpen}
         onProductDetails={() => setDetailsOpen(true)}
         container={canvasSectionEl}
+        usDelivery={
+          usStore
+            ? { stateName: shippingStateName, extraDays: stateExtraDays(shippingState), onOpen: () => setUsDeliveryOpen(true) }
+            : undefined
+        }
       />
+      {usStore && (
+        <UsDeliveryDialog
+          open={usDeliveryOpen}
+          onOpenChange={setUsDeliveryOpen}
+          mobile={isDlgMobile}
+          container={creatomatContainer}
+          // Phone: page-level, like the size sheet — it also opens from that
+          // sheet's delivery strip and has to land on top of it.
+          mobileContainer={null}
+          shippingState={shippingState}
+          onShippingStateChange={setShippingState}
+          initialQuantity={totalSelected}
+          unitPrice={unitPrice}
+        />
+      )}
       <MobileSizeSheet
         open={mobileSizeSheetOpen}
         onOpenChange={setMobileSizeSheetOpen}
@@ -10550,10 +10653,14 @@ export default function Designer({
         outOfStock={outOfStockMap[appearances[activeColorIndex]?.id] ?? []}
         onQuantityChange={setSizeQuantity}
         totalSelected={totalSelected}
-        discountHint={discountTierHint}
+        unitPrice={unitPrice}
         discountPercent={discountPercent}
-        formattedOriginalPrice={formattedOriginalPrice}
-        formattedDiscountedPrice={formattedDiscountedPrice}
+        nextTier={nextVolumeDiscountTier(totalSelected, productId)}
+        fitHint={productData?.details?.sizeFitHint}
+        deliveryExtraDays={usStore ? stateExtraDays(shippingState) : 0}
+        usDelivery={
+          usStore ? { stateName: shippingStateName, onOpen: () => setUsDeliveryOpen(true) } : undefined
+        }
         addingToBasket={addingToBasket}
         onAddToBasket={handleAddToBasket}
       />

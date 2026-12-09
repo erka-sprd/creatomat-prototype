@@ -20,15 +20,21 @@ export default function DesignerClient({
     startOnEmbroidery = false,
     embroideryResizeGuide = false,
     mergedDesigner = true,
+    usStore = false,
+    detectedShippingState,
 }: {
     csMode?: boolean
     dtf?: boolean
     startOnEmbroidery?: boolean
     embroideryResizeGuide?: boolean
     mergedDesigner?: boolean
+    usStore?: boolean
+    detectedShippingState?: string
 }) {
     return (
         <Designer
+            usStore={usStore}
+            detectedShippingState={detectedShippingState}
             csMode={csMode}
             dtf={dtf}
             startOnEmbroidery={startOnEmbroidery}

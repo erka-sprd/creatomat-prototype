@@ -11,6 +11,10 @@ type QuantitySelectorProps = {
   max?: number
   /** When set, the minus button becomes a trash button at the minimum quantity. */
   onDelete?: () => void
+  /** Extra classes for the number field — create-omat sets 16px text on phones. */
+  inputClassName?: string
+  /** Accessible names, when one row of many needs its own (e.g. "M quantity"). */
+  labels?: { input?: string; decrease?: string; increase?: string }
 }
 
 const ICON = "size-5"
@@ -23,6 +27,8 @@ export default function QuantitySelector({
   min = 1,
   max,
   onDelete,
+  inputClassName,
+  labels,
 }: QuantitySelectorProps) {
   const clamp = (v: number) => Math.max(min, max != null ? Math.min(max, v) : v)
   const atMin = quantity <= min
@@ -51,7 +57,7 @@ export default function QuantitySelector({
           type="button"
           onClick={() => onChange(clamp(quantity - 1))}
           disabled={atMin}
-          aria-label="Decrease quantity"
+          aria-label={labels?.decrease ?? "Decrease quantity"}
           className={cn(BTN, "border-r border-neutral-200")}
         >
           <svg viewBox="0 0 20 20" fill="none" className={ICON} aria-hidden>
@@ -67,18 +73,21 @@ export default function QuantitySelector({
         value={quantity}
         min={min}
         max={max}
-        aria-label="Quantity"
+        aria-label={labels?.input ?? "Quantity"}
         onChange={e => {
           const v = Number(e.target.value)
           onChange(Number.isNaN(v) ? min : clamp(v))
         }}
-        className="w-12 text-center text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className={cn(
+          "w-12 text-center text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+          inputClassName
+        )}
       />
       <button
         type="button"
         onClick={() => onChange(clamp(quantity + 1))}
         disabled={atMax}
-        aria-label="Increase quantity"
+        aria-label={labels?.increase ?? "Increase quantity"}
         className={cn(BTN, "border-l border-neutral-200")}
       >
         <svg viewBox="0 0 20 20" fill="none" className={ICON} aria-hidden>

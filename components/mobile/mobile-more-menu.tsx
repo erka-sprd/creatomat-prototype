@@ -25,14 +25,15 @@ const SHARE_LINK = "sprd.co/x9zfKsM"
 
 // Standard + Express delivery windows for the badges, from the proto's shipping
 // data (same source the desktop shipping section uses).
-const DELIVERY_BADGES = (["standard", "express"] as const).map(id => {
-    const option = SHIPPING_OPTIONS.find(o => o.id === id)!
-    return {
-        label: option.label,
-        range: deliveryDateRange(option.minDays, option.maxDays),
-        express: id === "express",
-    }
-})
+const deliveryBadges = (extraDays = 0) =>
+    (["standard", "express"] as const).map(id => {
+        const option = SHIPPING_OPTIONS.find(o => o.id === id)!
+        return {
+            label: option.label,
+            range: deliveryDateRange(option.minDays, option.maxDays, extraDays),
+            express: id === "express",
+        }
+    })
 
 type MobileMoreMenuProps = {
     open: boolean
@@ -42,9 +43,16 @@ type MobileMoreMenuProps = {
     container?: HTMLElement | null
     /** vaul modal mode (default true). false keeps the page around it interactive. */
     modal?: boolean
+    /**
+     * The /us store: the delivery row is quoted for the chosen state and its
+     * link names it ("See prices and more - Texas") or asks for one ("Enter
+     * state to see prices and more"), opening "Delivery within the US".
+     */
+    usDelivery?: { stateName: string | undefined; extraDays: number; onOpen: () => void }
 }
 
-const TruckAltIcon = () => (
+// create-omat's Icon name="truckAlt" — also the size sheet's delivery strip.
+export const TruckAltIcon = () => (
     <svg width={24} height={24} viewBox="0 0 24 24" fill="none" aria-hidden>
         <path
             d="M11.375 3.5C11.8237 3.5 12.1936 3.83827 12.2441 4.27344L12.25 4.375H15.75C16.0189 4.375 16.2709 4.49863 16.4355 4.70605L16.5 4.7998L19.125 9.1748L19.1572 9.23242L19.1953 9.31836L19.2295 9.43457L19.2461 9.53711L19.25 9.625V14.875C19.25 15.3237 18.9117 15.6936 18.4766 15.7441L18.375 15.75H17.3477C16.987 16.7691 16.0176 17.5 14.875 17.5C13.7324 17.5 12.763 16.7691 12.4023 15.75H8.59766C8.23704 16.7691 7.26759 17.5 6.125 17.5C4.98241 17.5 4.01296 16.7691 3.65234 15.75H2.625C2.17627 15.75 1.8064 15.4117 1.75586 14.9766L1.75 14.875V5.25C1.75 4.32752 2.46376 3.57181 3.36914 3.50488L3.5 3.5H11.375ZM6.125 14C5.64175 14 5.25 14.3918 5.25 14.875C5.25 15.3582 5.64175 15.75 6.125 15.75C6.60825 15.75 7 15.3582 7 14.875C7 14.3918 6.60825 14 6.125 14ZM14.875 14C14.3918 14 14 14.3918 14 14.875C14 15.3582 14.3918 15.75 14.875 15.75C15.3582 15.75 15.75 15.3582 15.75 14.875C15.75 14.3918 15.3582 14 14.875 14ZM12.25 14H12.4023C12.763 12.9809 13.7324 12.25 14.875 12.25C16.0176 12.25 16.987 12.9809 17.3477 14H17.5V10.5H12.25V14ZM3.5 14H3.65234C4.01296 12.9809 4.98241 12.25 6.125 12.25C7.26759 12.25 8.23704 12.9809 8.59766 14H10.5V5.25H3.5V14ZM12.25 8.75H16.8301L15.2549 6.125H12.25V8.75Z"
@@ -111,8 +119,16 @@ export default function MobileMoreMenu({
     onProductDetails,
     container,
     modal,
+    usDelivery,
 }: MobileMoreMenuProps) {
     const [copied, setCopied] = useState(false)
+    const badges = deliveryBadges(usDelivery?.extraDays)
+    // create-omat's more-actions keys: prices-and-more / -state / enter-state.
+    const deliveryLinkLabel = !usDelivery
+        ? "See prices and more"
+        : usDelivery.stateName
+          ? `See prices and more - ${usDelivery.stateName}`
+          : "Enter state to see prices and more"
 
     const copyShareLink = () => {
         try {
@@ -180,7 +196,7 @@ export default function MobileMoreMenu({
                                 is prefixed with its shipping name. Dates come
                                 from the proto's own SHIPPING_OPTIONS. */}
                             <div className="inline-flex shrink-0 flex-wrap items-start gap-2">
-                                {DELIVERY_BADGES.map(({ label, range, express }) => (
+                                {badges.map(({ label, range, express }) => (
                                     <div className="inline-flex items-center gap-2.5" key={label}>
                                         <div
                                             className={
@@ -196,7 +212,20 @@ export default function MobileMoreMenu({
                                     </div>
                                 ))}
                             </div>
-                            <SubLink label="See prices and more" />
+                            {usDelivery ? (
+                                <button
+                                    type="button"
+                                    className="w-fit text-left"
+                                    onClick={() => {
+                                        onOpenChange(false)
+                                        usDelivery.onOpen()
+                                    }}
+                                >
+                                    <SubLink label={deliveryLinkLabel} />
+                                </button>
+                            ) : (
+                                <SubLink label={deliveryLinkLabel} />
+                            )}
                         </div>
                     </div>
                     <RowDivider />

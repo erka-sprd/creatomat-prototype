@@ -19,12 +19,14 @@ export const SHIPPING_OPTIONS: {
 ]
 
 // Delivery window calculated from today + min/max days. Runs client-side.
-export function deliveryDateRange(minDays: number, maxDays: number): string {
+// `extraDays` pushes the whole window out — the /us store's far states and
+// territories (stateExtraDays in lib/us-states.ts).
+export function deliveryDateRange(minDays: number, maxDays: number, extraDays = 0): string {
   const fmt = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" })
   const from = new Date()
-  from.setDate(from.getDate() + minDays)
+  from.setDate(from.getDate() + minDays + extraDays)
   const to = new Date()
-  to.setDate(to.getDate() + maxDays)
+  to.setDate(to.getDate() + maxDays + extraDays)
   return from.getMonth() === to.getMonth()
     ? `${fmt(from)} – ${to.getDate()}`
     : `${fmt(from)} – ${fmt(to)}`

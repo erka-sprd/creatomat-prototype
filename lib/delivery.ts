@@ -20,9 +20,9 @@ const shortMonth = (date: Date) => date.toLocaleDateString("en-US", { month: "sh
  * "Aug. 12-14" within one month, "Aug. 30 - Sep. 1" when the window straddles
  * two — the second month is only named when it actually changes.
  */
-export function formatDeliveryWindow(from: Date) {
-    const start = addDays(from, DELIVERY_MIN_DAYS)
-    const end = addDays(from, DELIVERY_MAX_DAYS)
+export function formatDeliveryWindow(from: Date, extraDays = 0) {
+    const start = addDays(from, DELIVERY_MIN_DAYS + extraDays)
+    const end = addDays(from, DELIVERY_MAX_DAYS + extraDays)
     if (start.getMonth() === end.getMonth()) {
         return `${shortMonth(start)}. ${start.getDate()}-${end.getDate()}`
     }

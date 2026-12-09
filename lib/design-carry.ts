@@ -27,35 +27,44 @@ export type CarryTarget = {
     newSize: SizeMm
 }
 
+/** A product's views and print areas — what the carry needs from each side. */
+export type CarrySource = {
+    views: StaticView[]
+    printAreas: { id: string; boundary: SizeMm }[]
+}
+
 /**
  * Old printAreaId → where (and how) its content lands on the new product.
  * Views the new product does not have simply produce no entry — their
  * elements are dropped, exactly like create-omat destroying the orphaned
  * print-area block.
+ *
+ * Sizes are the print areas' own boundaries — what element percentages are
+ * relative to. Not the view map's size: that is the whole view image's square
+ * box, the same shape on every product, so it made every switch a no-op and
+ * left designs stretched to the new area's shape.
  */
-export function buildCarryMap(
-    prevViews: StaticView[],
-    nextViews: StaticView[]
-): Map<string, CarryTarget> {
+export function buildCarryMap(prev: CarrySource, next: CarrySource): Map<string, CarryTarget> {
+    const boundary = (src: CarrySource, id: string) =>
+        src.printAreas.find(pa => pa.id === id)?.boundary
     const nextByViewId = new Map<string, { printAreaId: string; size: SizeMm }>()
-    for (const view of nextViews) {
+    for (const view of next.views) {
         const vm = view.viewMaps[0]
-        if (vm) nextByViewId.set(view.id, { printAreaId: vm.printAreaId, size: vm.size })
+        const size = vm && boundary(next, vm.printAreaId)
+        if (vm && size) nextByViewId.set(view.id, { printAreaId: vm.printAreaId, size })
     }
 
     const map = new Map<string, CarryTarget>()
-    for (const view of prevViews) {
+    for (const view of prev.views) {
         const vm = view.viewMaps[0]
         const target = nextByViewId.get(view.id)
-        if (!vm || !target) continue
-        if (vm.size.width <= 0 || vm.size.height <= 0) continue
+        const size = vm && boundary(prev, vm.printAreaId)
+        if (!vm || !target || !size) continue
+        if (size.width <= 0 || size.height <= 0) continue
         map.set(vm.printAreaId, {
             printAreaId: target.printAreaId,
-            scale: Math.min(
-                target.size.width / vm.size.width,
-                target.size.height / vm.size.height
-            ),
-            oldSize: vm.size,
+            scale: Math.min(target.size.width / size.width, target.size.height / size.height),
+            oldSize: size,
             newSize: target.size,
         })
     }
