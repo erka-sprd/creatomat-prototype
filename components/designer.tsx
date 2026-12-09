@@ -137,12 +137,23 @@ import {
 } from "@/components/ui/scoped-dialog"
 import { FontPanel } from "@/components/ui/font-panel/FontPanel"
 import { ShapePanel } from "@/components/ui/shape-panel/ShapePanel"
-import { flipTransform, toggleFlip, type FlipAxis } from "@/lib/flip"
+import { isInBoxAt, isOpaqueAt } from "@/lib/canvas-hit-test"
+import { drawPlacedGraphic, flipTransform, toggleFlip, type FlipAxis } from "@/lib/flip"
 import { shapeBoxScale, shapedImageStyle, type ShapeDef } from "@/lib/shapes"
 import { EffectsPanel } from "@/components/ui/effects-panel/EffectsPanel"
 import { defaultEffectValues, type AppliedEffect, type EffectDef } from "@/lib/effects"
 import { effectRenderKey, renderEffect } from "@/lib/effect-render"
 import { CurvedText } from "@/components/ui/text-path/CurvedText"
+import { ImageColorsPanel } from "@/components/ui/image-colors-panel/ImageColorsPanel"
+import { currentColors, extractArtworkColors, withRecolor, type Recolor } from "@/lib/image-colors"
+import { recolorKey, renderRecolor } from "@/lib/recolor-render"
+import {
+  THREAD_PALETTE,
+  isThreadColor,
+  nearestThreadColor,
+  recolorsOnThreads,
+  threadColorName,
+} from "@/lib/thread-colors"
 import { TextPathPanel } from "@/components/ui/text-path/TextPathPanel"
 import {
   type TextCurveId,
@@ -186,7 +197,7 @@ import { UploadPanel } from "@/components/ui/upload-panel/UploadPanel"
 
 type DesignerPanel = "graphics" | "uploads" | "ai" | "templates"
 // The selected image's own panels (editor bar → Shape / Effects).
-type ImagePanel = "shapes" | "effects"
+type ImagePanel = "shapes" | "effects" | "colors"
 
 const DEFAULT_PRODUCT_ID = "812" // Men's Premium Organic T-Shirt
 
@@ -1183,6 +1194,9 @@ export default function Designer({
     // panel; drawn by lib/effect-render into effectSrcs.
     effect?: AppliedEffect
     // Mirrored on either axis (lib/flip), from the editor bar's Flip menu.
+    // Its colour swaps (lib/image-colors), from the Image Colors panel: each
+    // replaces one of the image's artwork colours; drawn by lib/recolor-render.
+    recolors?: Recolor[]
     flipX?: boolean
     flipY?: boolean
   }
@@ -1205,26 +1219,49 @@ export default function Designer({
   useEffect(() => {
     let cancelled = false
     graphicElements.forEach(g => {
-      if (!g.effect) return
-      const key = effectRenderKey(g.src, g.effect)
+      if (!g.effect && !g.recolors?.length) return
+      // Colour swaps first, the effect over the recoloured image.
+      const effect = g.effect
+      const key = `${recolorKey(g.recolors)}|${effect ? effectRenderKey(g.src, effect) : g.src}`
       if (effectSrcs[g.id]?.key === key) return
-      renderEffect(g.src, g.effect).then(src => {
-        if (!cancelled) setEffectSrcs(prev => ({ ...prev, [g.id]: { key, src } }))
-      })
+      renderRecolor(g.src, g.recolors)
+        .then(recolored => (effect ? renderEffect(recolored, effect) : recolored))
+        .then(src => {
+          if (!cancelled) setEffectSrcs(prev => ({ ...prev, [g.id]: { key, src } }))
+        })
     })
     return () => {
       cancelled = true
     }
   }, [graphicElements, effectSrcs])
-  // What the canvas shows for an image: its effect render once there is one.
-  const graphicDisplaySrc = (g: { id: string; src: string; effect?: AppliedEffect }) =>
-    g.effect ? (effectSrcs[g.id]?.src ?? g.src) : g.src
+  // What the canvas shows for an image: its recolour / effect render once
+  // there is one.
+  type Rendered = { id: string; src: string; effect?: AppliedEffect; recolors?: Recolor[] }
+  const graphicDisplaySrc = (g: Rendered) =>
+    g.effect || g.recolors?.length ? (effectSrcs[g.id]?.src ?? g.src) : g.src
   // The same for the view thumbnails, which take whole elements.
-  const withDisplaySrc = <G extends { id: string; src: string; effect?: AppliedEffect }>(g: G) => ({
+  const withDisplaySrc = <G extends Rendered>(g: G) => ({
     ...g,
     src: graphicDisplaySrc(g),
   })
   // Id of the AI graphic that was just snapped back to its maximum size — drives
+
+  // Each image's artwork colours (lib/image-colors), read once per source —
+  // what the Image Colors panel offers to change. An image that could not be
+  // read has none.
+  const [artworkColors, setArtworkColors] = useState<Record<string, string[]>>({})
+  const artworkColorsRequested = useRef(new Set<string>())
+  useEffect(() => {
+    graphicElements.forEach(g => {
+      if (artworkColorsRequested.current.has(g.src)) return
+      artworkColorsRequested.current.add(g.src)
+      extractArtworkColors(g.src).then(colors =>
+        setArtworkColors(prev => ({ ...prev, [g.src]: colors }))
+      )
+    })
+  }, [graphicElements])
+  const selectedGraphicArtwork = selectedGraphic ? (artworkColors[selectedGraphic.src] ?? []) : []
+  const selectedGraphicColors = currentColors(selectedGraphicArtwork, selectedGraphic?.recolors)
   // the notice above the object.
   const [aiSizeCappedId, setAiSizeCappedId] = useState<string | null>(null)
   // Id of the object whose resize just ran into its own smallest stitchable
@@ -1345,6 +1382,38 @@ export default function Designer({
   const embroiderySupported = !!productData?.embroidery
   const effectivePrintTechnique = embroiderySupported ? printTechnique : "standard"
   const [previewLoading, setPreviewLoading] = useState(false)
+  // Embroidery stitches thread colours only (create-omat's
+  // EmbroideryRestrictions): while it's the technique, every design colour and
+  // text colour that isn't a thread colour moves to the nearest one — on the
+  // switch, and for anything added or read later. One-way, as there: going
+  // back to standard print keeps the thread colours. Not the DTF version: it
+  // rides on the embroidery flow but prints in full colour.
+  const threadColorsOnly = effectivePrintTechnique === "embroidery" && !dtf
+  useEffect(() => {
+    if (!threadColorsOnly) return
+    const offThreads = graphicElements.filter(g => {
+      const artwork = artworkColors[g.src]
+      return (
+        !!artwork &&
+        recolorKey(recolorsOnThreads(artwork, g.recolors)) !== recolorKey(g.recolors)
+      )
+    })
+    if (offThreads.length > 0) {
+      const ids = new Set(offThreads.map(g => g.id))
+      setGraphicElements(prev =>
+        prev.map(g =>
+          ids.has(g.id)
+            ? { ...g, recolors: recolorsOnThreads(artworkColors[g.src] ?? [], g.recolors) }
+            : g
+        )
+      )
+    }
+    if (textElements.some(t => !isThreadColor(t.color))) {
+      setTextElements(prev =>
+        prev.map(t => (isThreadColor(t.color) ? t : { ...t, color: nearestThreadColor(t.color) }))
+      )
+    }
+  }, [threadColorsOnly, graphicElements, textElements, artworkColors])
   // Flattened design (text + graphics combined) for the print-technique close-up,
   // and its embroidery-rendered counterpart.
   const [designDataUrl, setDesignDataUrl] = useState<string | null>(null)
@@ -1379,6 +1448,9 @@ export default function Designer({
   // outside-click handler doesn't deselect the object the user just manipulated.
   const suppressClickRef = useRef(false)
   const suppressNextClick = () => {
+  // Set when a press landed on a design's transparent pixels with nothing
+  // under them: the click that follows counts as a click on the empty canvas.
+  const passThroughClickRef = useRef(false)
     suppressClickRef.current = true
     setTimeout(() => {
       suppressClickRef.current = false
@@ -2203,6 +2275,22 @@ export default function Designer({
   }
 
   // The Effects panels' pick: the effect at its default slider values (null
+  // The Image Colors panel: swap one of the selected image's artwork colours,
+  // or take every swap off again (create-omat's changeDesignColor and
+  // changeDesignToOriginalColors).
+  const changeSelectedGraphicColor = (from: string, to: string) => {
+    const id = selectedGraphicId
+    if (!id) return
+    setGraphicElements(prev =>
+      prev.map(g => (g.id === id ? { ...g, recolors: withRecolor(g.recolors, from, to) } : g))
+    )
+  }
+  const resetSelectedGraphicColors = () => {
+    const id = selectedGraphicId
+    if (!id) return
+    setGraphicElements(prev => prev.map(g => (g.id === id ? { ...g, recolors: [] } : g)))
+  }
+
   // takes it off). Picking the image's current effect again keeps its values.
   const applyEffectToSelectedGraphic = (effect: EffectDef | null) => {
     const id = selectedGraphicId
@@ -2582,11 +2670,16 @@ export default function Designer({
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
       // A drag / resize / pan just ended — ignore the click it produced.
+      // Read once and cleared, so it only ever covers its own click.
+      const passedThrough = passThroughClickRef.current
+      passThroughClickRef.current = false
       if (suppressClickRef.current) return
       if (selectionLockedRef.current) return
       const target = e.target as HTMLElement | null
       if (!target) return
-      if (
+      if (passedThrough) {
+        // Falls through to the deselect below.
+      } else if (
         target.closest("[data-text-element]") ||
         target.closest("[data-graphic-element]") ||
         target.closest("[data-editor-bar]") ||
@@ -2595,6 +2688,7 @@ export default function Designer({
         target.closest("[data-shape-panel]") ||
         target.closest("[data-effects-panel]") ||
         target.closest("[data-text-path-panel]") ||
+        target.closest("[data-image-colors-panel]") ||
         // Any bottom sheet. The mobile edit sheet is portalled to <body>, so
         // without this every tap on one of its tabs read as a click outside
         // the selection: the text got deselected and the sheet closed under
@@ -3092,6 +3186,48 @@ export default function Designer({
     }
   }
   // The green hoop guide inside the object being resized (embroidery flow):
+
+  // create-omat (img.ly) picks by pixel: a press on a design's transparent
+  // part goes to whatever lies under it. The top design or text whose visible
+  // pixels (text: box) are under the pointer, or null on empty canvas.
+  const canvasElementAt = (clientX: number, clientY: number) => {
+    const stack = [
+      ...visibleGraphicElements.map(el => ({ kind: "graphic" as const, el })),
+      ...visibleTextElements.map(el => ({ kind: "text" as const, el })),
+    ].sort((a, b) => b.el.z - a.el.z)
+    return (
+      stack.find(item => {
+        if (item.kind === "graphic") {
+          const node = graphicElementRefs.current[item.el.id]
+          return !!node && isOpaqueAt(node, item.el, clientX, clientY)
+        }
+        const node = textElementRefs.current[item.el.id]
+        return !!node && isInBoxAt(node, item.el.rotation ?? 0, clientX, clientY)
+      }) ?? null
+    )
+  }
+  // Selected or not: a press on the top design's empty pixels reaches the one
+  // under it. Its handles (own targets) are never passed through.
+  const graphicPassesThrough = (e: React.PointerEvent, el: GraphicElement) =>
+    e.target === e.currentTarget &&
+    !isOpaqueAt(e.currentTarget as HTMLElement, el, e.clientX, e.clientY)
+  const handleGraphicPointerDown = (e: React.PointerEvent, el: GraphicElement) => {
+    if (!graphicPassesThrough(e, el)) {
+      startGraphicDrag(e, el)
+      return
+    }
+    const below = canvasElementAt(e.clientX, e.clientY)
+    if (below?.kind === "graphic") startGraphicDrag(e, below.el)
+    else if (below?.kind === "text") startTextDrag(e, below.el)
+    else passThroughClickRef.current = true
+  }
+  // The cursor shows what a press would do: move, or nothing on bare canvas.
+  const handleGraphicPointerMove = (e: React.PointerEvent, el: GraphicElement) => {
+    if (e.buttons) return
+    const node = e.currentTarget as HTMLElement
+    const empty = graphicPassesThrough(e, el) && !canvasElementAt(e.clientX, e.clientY)
+    node.style.cursor = empty ? "default" : ""
+  }
   // drawn in the object's own box, so it rotates with it, and sized relative to
   // it — it grows as the object shrinks and meets the frame when they match.
   // An arrow runs from the dragged corner to the guide's matching corner,
@@ -3919,7 +4055,7 @@ export default function Designer({
   // on-canvas embroidery preview when text/graphics change.
   const designSignature = JSON.stringify({
     t: visibleTextElements.map(t => [t.x, t.y, t.z, t.content, t.fontSize, t.fontFamily, t.color, t.textAlign, t.bold, t.italic, t.underline, t.rotation]),
-    g: visibleGraphicElements.map(g => [g.x, g.y, g.z, g.width, g.height, g.src, g.rotation]),
+    g: visibleGraphicElements.map(g => [g.x, g.y, g.z, g.width, g.height, g.src, g.rotation, !!g.flipX, !!g.flipY]),
   })
   // Appearance signature, normalized to the design's top-left so a pure
   // translation (single element, or whole design) leaves it unchanged — used to
@@ -3970,6 +4106,9 @@ export default function Designer({
       g.src,
       g.rotation,
     ]),
+      !!g.flipX,
+      !!g.flipY,
+      recolorKey(g.recolors),
   })
   // Decide what shows on the canvas for the embroidery technique:
   //  - selected/manipulating/editing -> flat element (no loader)
@@ -4972,7 +5111,11 @@ export default function Designer({
   // The image panel actually up: only for a lone selected image, and never in
   // embroidery, which has neither shapes nor effects.
   const imagePanelShown =
-    imagePanel && selectedGraphic && !selectedText && effectivePrintTechnique !== "embroidery"
+    imagePanel &&
+    selectedGraphic &&
+    !selectedText &&
+    // Colours stay in embroidery, on the thread palette.
+    (effectivePrintTechnique !== "embroidery" || imagePanel === "colors")
       ? imagePanel
       : null
   // On mobile the "Edit image" sheet takes the bar's place while it's up, as
@@ -5051,9 +5194,18 @@ export default function Designer({
       })
 
     const flatten = async () => {
-      const texts = visibleTextElements
+    // What gets stitched is always on thread colours — also in the technique
+    // dialog's close-up, shown before the switch has moved the design there.
+    // (DTF prints in full colour and keeps its own.)
+    const stitchRecolors = (g: { src: string; recolors?: Recolor[] }) => {
+      const artwork = artworkColors[g.src]
+      return artwork && !dtf ? recolorsOnThreads(artwork, g.recolors) : g.recolors
+    }
       const graphics = visibleGraphicElements
       // Normalize to zoom-1 so the rendered design (designBbox fractions) is
+      const texts = visibleTextElements.map(t =>
+        dtf || isThreadColor(t.color) ? t : { ...t, color: nearestThreadColor(t.color) }
+      )
       // zoom-independent and matches the flat text (which renders at fontSize*zoom).
       const baseW = printAreaPxSize.width / zoom
       const baseH = printAreaPxSize.height / zoom
@@ -5135,22 +5287,16 @@ export default function Designer({
           if (rotation) ctx.restore()
         } else {
           const g = item.el
-          const img = await loadImage(g.src).catch(() => null)
+          // With its colour swaps, so the stitches take the chosen colours.
+          const img = await renderRecolor(g.src, stitchRecolors(g))
+            .then(loadImage)
+            .catch(() => null)
           if (!img) continue
           const gx = Math.round((g.x / 100) * W)
           const gy = Math.round((g.y / 100) * H)
           const gw = Math.round((g.width / 100) * W)
           const gh = Math.round((g.height / 100) * H)
-          const rotation = g.rotation ?? 0
-          if (rotation) {
-            // Same pivot the DOM uses: the box centre.
-            ctx.save()
-            ctx.translate(gx + gw / 2, gy + gh / 2)
-            ctx.rotate((rotation * Math.PI) / 180)
-            ctx.translate(-(gx + gw / 2), -(gy + gh / 2))
-          }
-          ctx.drawImage(img, gx, gy, gw, gh)
-          if (rotation) ctx.restore()
+          drawPlacedGraphic(ctx, img, g, gx, gy, gw, gh)
         }
       }
       // Crop to the design's content bounding box.
@@ -5238,7 +5384,24 @@ export default function Designer({
           hctx.imageSmoothingEnabled = true
           hctx.imageSmoothingQuality = "high"
           hctx.translate(-fx * WF, -fy * HF)
-          for (const t of texts) {
+          // Same stacking (z) and rotation as the first pass and the editor:
+          // this is the image that gets stitched, so its layer order is what
+          // the preview shows.
+          for (const item of ordered) {
+            if (item.kind === "graphic") {
+              const g = item.el
+              const img = await renderRecolor(g.src, stitchRecolors(g))
+                .then(loadImage)
+                .catch(() => null)
+              if (!img) continue
+              const gx = Math.round((g.x / 100) * WF)
+              const gy = Math.round((g.y / 100) * HF)
+              const gw = Math.round((g.width / 100) * WF)
+              const gh = Math.round((g.height / 100) * HF)
+              drawPlacedGraphic(hctx, img, g, gx, gy, gw, gh)
+              continue
+            }
+            const t = item.el
             hctx.fillStyle = t.color
             hctx.textBaseline = "top"
             const fs = t.fontSize * scaleHi
@@ -5275,17 +5438,6 @@ export default function Designer({
               y += fs
             })
             if (rotation) hctx.restore()
-          }
-          for (const g of graphics) {
-            const img = await loadImage(g.src).catch(() => null)
-            if (!img) continue
-            hctx.drawImage(
-              img,
-              Math.round((g.x / 100) * WF),
-              Math.round((g.y / 100) * HF),
-              Math.round((g.width / 100) * WF),
-              Math.round((g.height / 100) * HF)
-            )
           }
         }
         if (cancelled) return
@@ -5327,6 +5479,7 @@ export default function Designer({
     elementSelected,
     dtfZoomStep,
   ])
+    artworkColors,
 
   // When switching views (print areas), clear any stale selection / editing
   // that points to an element that doesn't live in the new print area.
@@ -7361,7 +7514,8 @@ export default function Designer({
                         if (node) graphicElementRefs.current[el.id] = node
                         else delete graphicElementRefs.current[el.id]
                       }}
-                      onPointerDown={e => startGraphicDrag(e, el)}
+                      onPointerDown={e => handleGraphicPointerDown(e, el)}
+                      onPointerMove={e => handleGraphicPointerMove(e, el)}
                       style={{
                         position: "absolute",
                         touchAction: "none",
@@ -7609,24 +7763,15 @@ export default function Designer({
                       onPointerDown={e => {
                         const x = e.clientX
                         const y = e.clientY
-                        const within = (node?: HTMLElement | null) => {
-                          if (!node) return false
-                          const r = node.getBoundingClientRect()
-                          return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom
+                        // By pixel, as on the plain canvas.
+                        const hit = canvasElementAt(x, y)
+                        if (hit?.kind === "graphic") {
+                          startGraphicDrag(e, hit.el)
+                          return
                         }
-                        for (let i = visibleGraphicElements.length - 1; i >= 0; i--) {
-                          const g = visibleGraphicElements[i]
-                          if (within(graphicElementRefs.current[g.id])) {
-                            startGraphicDrag(e, g)
-                            return
-                          }
-                        }
-                        for (let i = visibleTextElements.length - 1; i >= 0; i--) {
-                          const t = visibleTextElements[i]
-                          if (within(textElementRefs.current[t.id])) {
-                            startTextDrag(e, t)
-                            return
-                          }
+                        if (hit?.kind === "text") {
+                          startTextDrag(e, hit.el)
+                          return
                         }
                         // No direct hit (clicked stitch bleed or the gap between two
                         // objects): select the nearest element so a click on the
@@ -8535,6 +8680,8 @@ export default function Designer({
               onFlip={flipSelectedGraphic}
               onDuplicate={duplicateSelectedGraphic}
               onDelete={deleteSelectedGraphic}
+              colors={selectedGraphicColors}
+              onColors={() => toggleImagePanel("colors")}
             />
 
             {/* Desktop Shape and Effects panels — create-omat's GridPanel on
@@ -8557,6 +8704,18 @@ export default function Designer({
             </div>
 
             {/* Mobile text editor bar — rendered here, beside the design bar,
+              <ImageColorsPanel
+                open={imagePanelShown === "colors"}
+                onClose={() => setImagePanel(null)}
+                imageId={selectedGraphic?.id ?? null}
+                colors={selectedGraphicArtwork.map((initialColor, i) => ({
+                  initialColor,
+                  currentColor: selectedGraphicColors[i] ?? initialColor,
+                }))}
+                onChange={changeSelectedGraphicColor}
+                onReset={resetSelectedGraphicColors}
+                threads={threadColorsOnly}
+              />
                 so both are positioned against the canvas: they are the same
                 floating pill in the same place, one per selection type. On
                 mobile a tap selects and shows this; the sheet opens only when
@@ -8661,6 +8820,13 @@ export default function Designer({
             />
 
             <FontPanel
+              // Embroidery: the thread colours, under their names.
+              palette={threadColorsOnly ? THREAD_PALETTE : undefined}
+              colorLabel={
+                threadColorsOnly && selectedText
+                  ? threadColorName(selectedText.color)
+                  : undefined
+              }
               open={fontPanelOpen && !!selectedText}
               onClose={() => setFontPanelOpen(false)}
               currentFontFamily={selectedText?.fontFamily ?? DEFAULT_FONT_FAMILY}
@@ -10685,6 +10851,13 @@ export default function Designer({
                 textAlign: selectedText.textAlign ?? "left",
                 bold: !!selectedText.bold,
                 italic: !!selectedText.italic,
+        graphicColors={selectedGraphicArtwork.map((initialColor, i) => ({
+          initialColor,
+          currentColor: selectedGraphicColors[i] ?? initialColor,
+        }))}
+        onGraphicColorChange={changeSelectedGraphicColor}
+        onGraphicColorsReset={resetSelectedGraphicColors}
+        threads={threadColorsOnly}
                 underline: !!selectedText.underline,
               }
             : null

@@ -7,6 +7,8 @@ import {
     RainbowBubble,
 } from "@/components/mobile/color-bubbles"
 import CustomColorPanel from "@/components/mobile/custom-color-panel"
+import { MobileImageColors } from "@/components/mobile/mobile-image-colors"
+import { THREAD_PALETTE } from "@/lib/thread-colors"
 import { CurveStrip } from "@/components/ui/text-path/curve-tiles"
 import {
     DeleteIcon,
@@ -103,15 +105,26 @@ type MobileEditSheetProps = {
      * sheet inside a demo frame rather than over the page.
      */
     container?: HTMLElement | null
+    /** The selected graphic's artwork colours and what each shows as now. */
+    graphicColors?: { initialColor: string; currentColor: string }[]
+    onGraphicColorChange?: (initialColor: string, color: string) => void
+    onGraphicColorsReset?: () => void
+    /**
+     * Embroidery: text and image colours come from the thread palette only, and
+     * an image keeps just its Color tab (no shapes or effects are stitched).
+     */
+    threads?: boolean
 }
 
 const TEXT_TABS = ["Font", "Format", "Size", "Color", "Curve"] as const
 export type TextTab = (typeof TEXT_TABS)[number]
 
-type GraphicTab = "shapes" | "effects"
+type GraphicTab = "shapes" | "effects" | "colors"
+// create-omat's DESIGN_MOBILE_PANELS order: shapes, effects, design-color.
 const GRAPHIC_TABS: { id: GraphicTab; label: string }[] = [
     { id: "shapes", label: "Shapes" },
     { id: "effects", label: "Effects" },
+    { id: "colors", label: "Color" },
 ]
 
 export default function MobileEditSheet({
@@ -144,7 +157,23 @@ export default function MobileEditSheet({
     onEffectPick = () => {},
     onEffectValueChange = () => {},
     container,
+    graphicColors = [],
+    onGraphicColorChange = () => {},
+    onGraphicColorsReset = () => {},
+    threads = false,
 }: MobileEditSheetProps) {
+    // The image colour picker fills the sheet in place of the tabs once one of
+    // the image's colours is tapped (create-omat's isColorsExpanded).
+    const [colorsExpanded, setColorsExpanded] = useState(false)
+    const [activeColorIndex, setActiveColorIndex] = useState(0)
+    useEffect(() => {
+        setColorsExpanded(false)
+    }, [graphicTab, open, blockType])
+    useEffect(() => {
+        if (activeColorIndex >= graphicColors.length) setActiveColorIndex(0)
+    }, [graphicColors.length, activeColorIndex])
+    const activeGraphicColor = graphicColors[activeColorIndex] ?? graphicColors[0]
+    const graphicTabs = threads ? GRAPHIC_TABS.filter(tab => tab.id === "colors") : GRAPHIC_TABS
     // The effect whose sliders fill the sheet, or null for the tabs view.
     // Dropped on leaving the tab or the sheet, and if the effect is taken off.
     const [effectControls, setEffectControls] = useState<EffectDef | null>(null)
@@ -169,7 +198,7 @@ export default function MobileEditSheet({
     // when activeMobilePanel changes.
     useEffect(() => {
         setShowCustomPicker(false)
-    }, [activeTab, open])
+    }, [activeTab, open, graphicTab, blockType])
 
     // The size slider paints an SVG track, so it needs a pixel width rather than
     // a flex rule. Measured through a CALLBACK ref, not an effect: the drawer
@@ -241,9 +270,41 @@ export default function MobileEditSheet({
                 </button>
                 {effectControls.label}
             </span>
+        ) : showCustomPicker || colorsExpanded ? (
+            // Back steps out one level: custom picker → colours → tabs.
+            <span className="flex h-full items-center gap-2 pt-1">
+                <button
+                    type="button"
+                    aria-label="Back"
+                    onClick={() =>
+                        showCustomPicker ? setShowCustomPicker(false) : setColorsExpanded(false)
+                    }
+                    className="-ml-1 cursor-pointer p-1"
+                >
+                    <ArrowLeft className="size-6" strokeWidth={1.8} />
+                </button>
+                {showCustomPicker ? "Custom color" : "Edit image colors"}
+            </span>
         ) : (
             "Edit image"
         )
+    const imageColors = (
+        <MobileImageColors
+            colors={graphicColors}
+            expanded={colorsExpanded}
+            activeIndex={activeColorIndex}
+            onExpand={index => {
+                setActiveColorIndex(index)
+                setColorsExpanded(true)
+            }}
+            onActiveIndexChange={setActiveColorIndex}
+            onChange={onGraphicColorChange}
+            onReset={onGraphicColorsReset}
+            lastCustomColor={lastCustomColor}
+            onShowCustomPicker={() => setShowCustomPicker(true)}
+            threads={threads}
+        />
+    )
 
     return (
         <MobileDrawer
@@ -389,7 +450,7 @@ export default function MobileEditSheet({
                             /* create-omat's text ColorPanel: COLOR_PALETTE in
                                an 8-column bubble grid, rainbow bubble last. */
                             <div className="grid w-full grid-cols-8 justify-items-center gap-y-2 px-4">
-                                {COLOR_PALETTE.map(color => (
+                                {(threads ? THREAD_PALETTE : COLOR_PALETTE).map(color => (
                                     <ColorBubble
                                         key={color}
                                         color={color}
@@ -400,10 +461,13 @@ export default function MobileEditSheet({
                                         onClick={() => onColorChange(color)}
                                     />
                                 ))}
-                                <RainbowBubble
-                                    lastCustomColor={lastCustomColor}
-                                    onClick={() => setShowCustomPicker(true)}
-                                />
+                                {/* No custom colour in embroidery. */}
+                                {!threads && (
+                                    <RainbowBubble
+                                        lastCustomColor={lastCustomColor}
+                                        onClick={() => setShowCustomPicker(true)}
+                                    />
+                                )}
                             </div>
                         )}
 
@@ -497,7 +561,25 @@ export default function MobileEditSheet({
                 </div>
             )}
 
-            {blockType === "graphic" && !effectControls && (
+            {blockType === "graphic" && !effectControls && showCustomPicker && (
+                <div className="pb-[calc(8px+env(safe-area-inset-bottom))]">
+                    {activeGraphicColor && (
+                        <CustomColorPanel
+                            currentColor={activeGraphicColor.currentColor}
+                            onColorChange={color => {
+                                onGraphicColorChange(activeGraphicColor.initialColor, color)
+                                setLastCustomColor(color)
+                            }}
+                        />
+                    )}
+                </div>
+            )}
+
+            {blockType === "graphic" && !effectControls && !showCustomPicker && colorsExpanded && (
+                <div className="pt-2 pb-[calc(8px+env(safe-area-inset-bottom))]">{imageColors}</div>
+            )}
+
+            {blockType === "graphic" && !effectControls && !showCustomPicker && !colorsExpanded && (
                 <div className="flex flex-col pb-[calc(8px+env(safe-area-inset-bottom))]">
                     {/* create-omat's DESIGN_MOBILE_PANELS row: Remove Background
                         is an action set flush (px-0 mr-4), then the tabs. */}
@@ -511,7 +593,7 @@ export default function MobileEditSheet({
                         >
                             Remove Background
                         </button>
-                        {GRAPHIC_TABS.map(tab => (
+                        {graphicTabs.map(tab => (
                             <button
                                 key={tab.id}
                                 type="button"
@@ -548,7 +630,9 @@ export default function MobileEditSheet({
                     </div>
 
                     <div className="flex h-[184px] items-center justify-center">
-                        {graphicTab === "shapes" ? (
+                        {graphicTab === "colors" ? (
+                            imageColors
+                        ) : graphicTab === "shapes" ? (
                             <ShapeStrip currentShapeId={graphicShapeId} onChange={onShapeChange} />
                         ) : (
                             <EffectStrip

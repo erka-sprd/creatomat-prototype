@@ -20,10 +20,21 @@ type TextColorPanelProps = {
   onClose: () => void
   currentColor: string
   onChange: (color: string) => void
+  /** Offered instead of the master palette — embroidery's thread colours. */
+  palette?: readonly string[]
+  /** Shown under the title instead of the colour's hex — a thread's name. */
+  colorLabel?: string
 }
 
-export function TextColorPanel({ open, onClose, currentColor, onChange }: TextColorPanelProps) {
-  const palette = MASTER_COLOR_PALETTE.flat()
+export function TextColorPanel({
+  open,
+  onClose,
+  currentColor,
+  onChange,
+  palette: customPalette,
+  colorLabel,
+}: TextColorPanelProps) {
+  const palette = customPalette ?? MASTER_COLOR_PALETTE.flat()
 
   return (
     <div
@@ -35,7 +46,7 @@ export function TextColorPanel({ open, onClose, currentColor, onChange }: TextCo
       <div className="px-6 pt-6 flex-shrink-0">
         <h3 className="font-display text-lg leading-[26px] font-medium">Text color</h3>
         <span className="text-sm leading-5 font-medium text-neutral-700">
-          {currentColor.toUpperCase()}
+          {colorLabel ?? currentColor.toUpperCase()}
         </span>
       </div>
       <div className="flex-1 overflow-y-auto px-6 pb-6 pt-4">

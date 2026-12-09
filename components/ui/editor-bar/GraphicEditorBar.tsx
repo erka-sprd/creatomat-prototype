@@ -17,6 +17,10 @@ type GraphicEditorBarProps = {
   onShape?: () => void
   // Opens the Effects panel — the desktop drawer or the mobile sheet.
   onEffects?: () => void
+  // The image's colours as they show now (lib/image-colors), for the Color
+  // item's swatch, and what opens the Image Colors panel. No handler, no item.
+  colors?: string[]
+  onColors?: () => void
   // Flips the selected image on one axis — the Flip dropdown's two items.
   onFlip?: (axis: FlipAxis) => void
   onDuplicate: () => void
@@ -24,9 +28,20 @@ type GraphicEditorBarProps = {
 }
 
 // create-omat's design editor bar (src/components/ui/editor-bar/index.tsx →
-// `design` items), minus the Colors item for now. Shape, Effects, Flip,
-// duplicate and delete are wired up — the rest render with their hover state but do
-// nothing on click yet.
+// `design` items). Shape, Effects, Color, Flip, duplicate and delete are wired
+// up — the rest render with their hover state but do nothing on click yet.
+
+// create-omat's ColorIcon: one swatch, split into wedges for several colours.
+function ColorIcon({ colors }: { colors: string[] }) {
+  if (colors.length === 0) return null
+  const background =
+    colors.length === 1
+      ? colors[0]
+      : `conic-gradient(${colors
+          .map((c, i) => `${c} ${(i / colors.length) * 100}% ${((i + 1) / colors.length) * 100}%`)
+          .join(", ")})`
+  return <span className="size-4 shrink-0 rounded-full ring-1 ring-black" style={{ background }} />
+}
 
 function ShapeIcon() {
   return (
@@ -172,6 +187,8 @@ export function GraphicEditorBar({
   isEmbroidery = false,
   onShape,
   onEffects,
+  colors = [],
+  onColors,
   onFlip,
   onDuplicate,
   onDelete,
@@ -201,6 +218,18 @@ export function GraphicEditorBar({
             <button type="button" className={ITEM_CLASS} onClick={onEffects}>
               <GrainIcon />
               Effects
+            </button>
+          </>
+        )}
+
+        {/* Color — after Effects, as in create-omat. */}
+        {onColors && (
+          <>
+            {DIVIDER}
+
+            <button type="button" className={ITEM_CLASS} onClick={onColors}>
+              <ColorIcon colors={colors} />
+              Color
             </button>
           </>
         )}
