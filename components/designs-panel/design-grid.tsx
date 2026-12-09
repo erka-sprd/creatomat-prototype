@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState, type DragEvent } from "react"
+import { useCallback, useEffect, useRef, useState, type DragEvent } from "react"
 import { useInfiniteScroll } from "@/hooks/use-infinite-scroll"
 import type { PanelDesign } from "@/lib/graphics-library"
 import { cn } from "@/lib/utils"
@@ -12,8 +12,12 @@ import { cn } from "@/lib/utils"
 // Like create-omat, the grid shows designs a page of 30 at a time: a sentinel
 // under the last card reveals the next page as it nears the viewport, and the
 // card images load lazily. A new search starts again from the first page.
+// While a page "loads", six skeleton cards pulse under the grid as in
+// create-omat; the designs are local, so a short pause stands in for the fetch.
 
 const PAGE_SIZE = 30
+const LOADING_SKELETON_COUNT = 6
+const SIMULATED_FETCH_MS = 600
 
 type DesignGridProps = {
     designs: PanelDesign[]
@@ -23,12 +27,32 @@ type DesignGridProps = {
 
 export function DesignGrid({ designs, onPick, onDragStart }: DesignGridProps) {
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+    const [isFetchingNextPage, setIsFetchingNextPage] = useState(false)
+    const fetchTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-    useEffect(() => setVisibleCount(PAGE_SIZE), [designs])
+    const cancelFetch = () => {
+        if (fetchTimer.current) clearTimeout(fetchTimer.current)
+        fetchTimer.current = null
+        setIsFetchingNextPage(false)
+    }
+
+    // A new list (search, topic) starts over at the first page.
+    useEffect(() => {
+        cancelFetch()
+        setVisibleCount(PAGE_SIZE)
+    }, [designs])
+    useEffect(() => () => cancelFetch(), [])
 
     const hasNextPage = visibleCount < designs.length
-    const showNextPage = useCallback(() => setVisibleCount(count => count + PAGE_SIZE), [])
-    const { sentinelRef } = useInfiniteScroll({ hasNextPage, fetchNextPage: showNextPage })
+    const fetchNextPage = useCallback(() => {
+        setIsFetchingNextPage(true)
+        fetchTimer.current = setTimeout(() => {
+            fetchTimer.current = null
+            setVisibleCount(count => count + PAGE_SIZE)
+            setIsFetchingNextPage(false)
+        }, SIMULATED_FETCH_MS)
+    }, [])
+    const { sentinelRef } = useInfiniteScroll({ hasNextPage, isFetchingNextPage, fetchNextPage })
 
     if (designs.length === 0) return null
     return (
@@ -36,13 +60,22 @@ export function DesignGrid({ designs, onPick, onDragStart }: DesignGridProps) {
             {designs.slice(0, visibleCount).map(design => (
                 <DesignCard key={design.src} design={design} onPick={onPick} onDragStart={onDragStart} />
             ))}
-            {/* Keyed by the page count: a new sentinel is observed afresh, so a page that
-                still leaves it in view reveals the next one too (create-omat's isFetchingNextPage
-                flip does this there). */}
-            {hasNextPage && (
-                <div key={visibleCount} ref={sentinelRef} className="col-span-3 h-10" aria-hidden="true" />
-            )}
+            {isFetchingNextPage && <DesignCardSkeleton count={LOADING_SKELETON_COUNT} />}
+            {hasNextPage && <div ref={sentinelRef} className="col-span-3 h-10" aria-hidden="true" />}
         </div>
+    )
+}
+
+// create-omat's DesignCardSkeleton: a pulsing grey square per card.
+function DesignCardSkeleton({ count }: { count: number }) {
+    return (
+        <>
+            {Array.from({ length: count }, (_, index) => (
+                <div key={index} className="animate-pulse">
+                    <div className="aspect-square w-full rounded-lg bg-gray-200" />
+                </div>
+            ))}
+        </>
     )
 }
 

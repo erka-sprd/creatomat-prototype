@@ -6,19 +6,23 @@ import { useEffect, useState } from "react"
 
 type UseInfiniteScrollOptions = {
     hasNextPage: boolean
+    isFetchingNextPage: boolean
     fetchNextPage: () => void
     rootMargin?: string
 }
 
 export const useInfiniteScroll = ({
     hasNextPage,
+    isFetchingNextPage,
     fetchNextPage,
     rootMargin = "400px",
 }: UseInfiniteScrollOptions) => {
     const [node, setNode] = useState<HTMLDivElement | null>(null)
 
+    // Watching stops while a page loads and starts again after, so a sentinel
+    // still in view once the page lands asks for the next one straight away.
     useEffect(() => {
-        if (!node || !hasNextPage) return
+        if (!node || !hasNextPage || isFetchingNextPage) return
         const observer = new IntersectionObserver(
             ([entry]) => {
                 if (entry.isIntersecting) fetchNextPage()
@@ -27,7 +31,7 @@ export const useInfiniteScroll = ({
         )
         observer.observe(node)
         return () => observer.disconnect()
-    }, [node, hasNextPage, fetchNextPage, rootMargin])
+    }, [node, hasNextPage, isFetchingNextPage, fetchNextPage, rootMargin])
 
     return { sentinelRef: setNode }
 }
