@@ -185,24 +185,40 @@ float cylindricalDistance(vec3 p1, vec3 p2, float zWeight) {
   return sqrt(a * a + b * b + (c * c) * zWeight);
 }
 
-vec3 recolor(vec3 rgb, vec3 fromRgb, vec3 toRgb) {
-  vec3 hsp = rgb2hsp(rgb);
+// How much of the original a pixel keeps at a given distance from a swap's
+// colour: 0 = fully swapped.
+float keepAt(float distance) {
+  float mask = distance - u_colorMatch;
+  return pow(clamp(mask / u_smoothness, 0.0, 1.0), 1.5);
+}
+
+vec3 recolored(vec3 hsp, vec3 fromRgb, vec3 toRgb) {
   vec3 fromHsp = rgb2hsp(fromRgb);
   vec3 toHsp = rgb2hsp(toRgb);
   float brightness = clamp(toHsp.z + (hsp.z - fromHsp.z), 0.0, 1.0);
-  vec3 recolored = hsp2rgb(vec3(toHsp.x, toHsp.y, brightness));
-  float mask = cylindricalDistance(hsp, fromHsp, u_brightnessMatch) - u_colorMatch;
-  float keep = pow(clamp(mask / u_smoothness, 0.0, 1.0), 1.5);
-  return mix(recolored, rgb, keep);
+  return hsp2rgb(vec3(toHsp.x, toHsp.y, brightness));
 }
 
+// Every swap is matched against the pixel's ORIGINAL colour, and only the one
+// whose colour is nearest applies. In img.ly the effects are stacked, each
+// reading the last one's output — so a colour swapped to pink could be caught
+// again by a later swap (a pale grey's, white's) and turned grey. And where two
+// swaps both reach a pixel (white sits within reach of a pale grey's), the
+// nearer artwork colour is the one it belongs to.
 void main() {
   vec4 c = texture2D(u_img, v_uv);
+  vec3 hsp = rgb2hsp(c.rgb);
+  vec3 result = c.rgb;
+  float bestDistance = 1.0e6;
   for (int i = 0; i < ${MAX_RECOLORS}; i++) {
     if (i >= u_count) break;
-    c.rgb = recolor(c.rgb, u_from[i], u_to[i]);
+    float distance = cylindricalDistance(hsp, rgb2hsp(u_from[i]), u_brightnessMatch);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      result = mix(recolored(hsp, u_from[i], u_to[i]), c.rgb, keepAt(distance));
+    }
   }
-  gl_FragColor = c;
+  gl_FragColor = vec4(result, c.a);
 }`
 
 type Gl = { canvas: HTMLCanvasElement; gl: WebGLRenderingContext; program: WebGLProgram }

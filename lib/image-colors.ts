@@ -104,7 +104,7 @@ export function hexToRgb(hex: string): [number, number, number] {
 const toHex = (r: number, g: number, b: number) =>
     `#${[r, g, b].map(v => Math.round(v).toString(16).padStart(2, "0")).join("")}`.toUpperCase()
 
-function hexToLab(hex: string): [number, number, number] {
+export function hexToLab(hex: string): [number, number, number] {
     const [r, g, b] = hexToRgb(hex)
     const toLinear = (v: number) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4))
     const lr = toLinear(r)

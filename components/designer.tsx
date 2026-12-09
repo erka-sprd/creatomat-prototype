@@ -1382,38 +1382,27 @@ export default function Designer({
   // saved preference, so it returns when they switch back to a textile product.
   const embroiderySupported = !!productData?.embroidery
   const effectivePrintTechnique = embroiderySupported ? printTechnique : "standard"
-  // Embroidery stitches thread colours only (create-omat's
-  // EmbroideryRestrictions): while it's the technique, every design colour and
-  // text colour that isn't a thread colour moves to the nearest one — on the
-  // switch, and for anything added or read later. One-way, as there: going
-  // back to standard print keeps the thread colours. Not the DTF version: it
-  // rides on the embroidery flow but prints in full colour.
+  // Embroidery stitches thread colours only. Unlike create-omat, which rewrites
+  // the design's colours on the switch, the proto keeps them: the thread match
+  // is applied only where it's stitched (the flatten feeding the preview
+  // render) and shown in the colour panels, so going back to standard print
+  // brings back the original colours. A colour the user picks while in
+  // embroidery is their choice, and stays. Not the DTF version: it rides on
+  // the embroidery flow but prints in full colour.
   const threadColorsOnly = effectivePrintTechnique === "embroidery" && !dtf
-  useEffect(() => {
-    if (!threadColorsOnly) return
-    const offThreads = graphicElements.filter(g => {
-      const artwork = artworkColors[g.src]
-      return (
-        !!artwork &&
-        recolorKey(recolorsOnThreads(artwork, g.recolors)) !== recolorKey(g.recolors)
+  // The selected image's colours as the panels show them: in embroidery, as
+  // they will be stitched.
+  const selectedGraphicShownColors = threadColorsOnly
+    ? currentColors(
+        selectedGraphicArtwork,
+        recolorsOnThreads(selectedGraphicArtwork, selectedGraphic?.recolors)
       )
-    })
-    if (offThreads.length > 0) {
-      const ids = new Set(offThreads.map(g => g.id))
-      setGraphicElements(prev =>
-        prev.map(g =>
-          ids.has(g.id)
-            ? { ...g, recolors: recolorsOnThreads(artworkColors[g.src] ?? [], g.recolors) }
-            : g
-        )
-      )
-    }
-    if (textElements.some(t => !isThreadColor(t.color))) {
-      setTextElements(prev =>
-        prev.map(t => (isThreadColor(t.color) ? t : { ...t, color: nearestThreadColor(t.color) }))
-      )
-    }
-  }, [threadColorsOnly, graphicElements, textElements, artworkColors])
+    : selectedGraphicColors
+  // The selected text's colour, likewise.
+  const selectedTextShownColor =
+    selectedText && threadColorsOnly && !isThreadColor(selectedText.color)
+      ? nearestThreadColor(selectedText.color)
+      : (selectedText?.color ?? "#000000")
   const [previewLoading, setPreviewLoading] = useState(false)
   // Flattened design (text + graphics combined) for the print-technique close-up,
   // and its embroidery-rendered counterpart.
@@ -2678,6 +2667,10 @@ export default function Designer({
       if (selectionLockedRef.current) return
       const target = e.target as HTMLElement | null
       if (!target) return
+      // The click swapped out what it landed on (the mobile image colours
+      // strip opening its picker): with the node gone, there is no telling
+      // where it was, so it is not read as a tap outside.
+      if (!target.isConnected) return
       if (passedThrough) {
         // Falls through to the deselect below.
       } else if (
@@ -6797,12 +6790,19 @@ export default function Designer({
                       maxHeight: "100%",
                     }
                   : { height: `calc(${60 * zoom}% + ${100 * zoom}px)` }),
-                // Mobile zoom is a GPU transform on top of the (zoom-1) layout;
-                // pan is applied before the scale so it tracks fingers 1:1.
+                // Mobile zoom is a transform on top of the (zoom-1) layout; pan
+                // is applied before the scale so it tracks fingers 1:1. Only
+                // while a finger is down is it a 3D (GPU layer) transform, for
+                // a smooth pinch: such a layer is a snapshot taken at 1×, so
+                // at rest it showed the designs and text blurred up to the
+                // zoom. Once let go it turns 2D, and the browser repaints the
+                // canvas sharp at the zoomed size, as desktop's re-layout does.
                 transform:
                     mobileZoom === 1
                         ? undefined
-                        : `translate3d(${mobilePan.x}px, ${mobilePan.y}px, 0) scale(${mobileZoom})`,
+                        : gestureRef.current.mode !== "idle"
+                          ? `translate3d(${mobilePan.x}px, ${mobilePan.y}px, 0) scale(${mobileZoom})`
+                          : `translate(${mobilePan.x}px, ${mobilePan.y}px) scale(${mobileZoom})`,
                 // The pinch's inverse: selection handles inside scale by it, so
                 // they keep their size on screen like the trash (which is
                 // portaled outside the transform).
@@ -8680,7 +8680,7 @@ export default function Designer({
               isEmbroidery={effectivePrintTechnique === "embroidery"}
               onShape={() => toggleImagePanel("shapes")}
               onEffects={() => toggleImagePanel("effects")}
-              colors={selectedGraphicColors}
+              colors={selectedGraphicShownColors}
               onColors={() => toggleImagePanel("colors")}
               onFlip={flipSelectedGraphic}
               onDuplicate={duplicateSelectedGraphic}
@@ -8710,7 +8710,7 @@ export default function Designer({
                 imageId={selectedGraphic?.id ?? null}
                 colors={selectedGraphicArtwork.map((initialColor, i) => ({
                   initialColor,
-                  currentColor: selectedGraphicColors[i] ?? initialColor,
+                  currentColor: selectedGraphicShownColors[i] ?? initialColor,
                 }))}
                 onChange={changeSelectedGraphicColor}
                 onReset={resetSelectedGraphicColors}
@@ -8818,13 +8818,13 @@ export default function Designer({
             <TextColorPanel
               open={textColorPanelOpen && !!selectedText}
               onClose={() => setTextColorPanelOpen(false)}
-              currentColor={selectedText?.color ?? "#000000"}
+              currentColor={selectedTextShownColor}
               onChange={color => updateSelectedText({ color, colorSet: true })}
               // Embroidery: the thread colours, under their names.
               palette={threadColorsOnly ? THREAD_PALETTE : undefined}
               colorLabel={
                 threadColorsOnly && selectedText
-                  ? threadColorName(selectedText.color)
+                  ? threadColorName(selectedTextShownColor)
                   : undefined
               }
             />
@@ -10853,7 +10853,7 @@ export default function Designer({
         onGraphicTabChange={setImagePanel}
         graphicColors={selectedGraphicArtwork.map((initialColor, i) => ({
           initialColor,
-          currentColor: selectedGraphicColors[i] ?? initialColor,
+          currentColor: selectedGraphicShownColors[i] ?? initialColor,
         }))}
         onGraphicColorChange={changeSelectedGraphicColor}
         onGraphicColorsReset={resetSelectedGraphicColors}
@@ -10869,7 +10869,7 @@ export default function Designer({
             ? {
                 fontFamily: selectedText.fontFamily,
                 fontSize: selectedText.fontSize,
-                color: selectedText.color,
+                color: selectedTextShownColor,
                 colorSet: !!selectedText.colorSet,
                 textAlign: selectedText.textAlign ?? "left",
                 bold: !!selectedText.bold,
