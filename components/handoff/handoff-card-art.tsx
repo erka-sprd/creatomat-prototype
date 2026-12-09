@@ -19,6 +19,9 @@ import { PRINT_TOO_LARGE_LABEL, SELECTION_TONE } from "@/lib/designer-constants"
 import { CONTACT_OPTIONS } from "@/components/help-menu"
 import { ZOOM_ICON_PATH } from "@/lib/designer-constants"
 import { loadCatalog } from "@/lib/catalog"
+import RailDeliveryLine from "@/components/us-delivery/rail-delivery-line"
+import { formatDeliveryWindow } from "@/lib/delivery"
+import { getUsStateName, stateExtraDays } from "@/lib/us-states"
 import {
   ACTIVE_LABEL_GAP_PX,
   LABEL_SLIDE_MS,
@@ -657,6 +660,38 @@ export function PrintQualityArt() {
         style={{ borderColor: QUALITY_MESSAGE_FRAME, color: QUALITY_MESSAGE_TEXT }}
       >
         <span className="text-[12px] leading-none font-semibold whitespace-nowrap">{QUALITY_LABEL}</span>
+      </div>
+    </div>
+  )
+}
+
+/* -------------------------------------------------------- us-state-delivery */
+
+// The rail's own delivery line, stepping through what it says on the US
+// store: asking for the state, then naming a near one and a far one — whose
+// dates land later (stateExtraDays).
+const US_STATE_STEPS: (string | undefined)[] = [undefined, "TX", "AK"]
+const US_STATE_STEP_MS = 1800
+
+export function UsStateArt() {
+  const reduced = useReducedMotion()
+  const [step, setStep] = useState(0)
+  useEffect(() => {
+    if (reduced) return
+    const t = window.setInterval(
+      () => setStep(s => (s + 1) % US_STATE_STEPS.length),
+      US_STATE_STEP_MS
+    )
+    return () => window.clearInterval(t)
+  }, [reduced])
+  const state = US_STATE_STEPS[reduced ? 0 : step]
+  return (
+    <div className={`${ART} flex items-center justify-center`} aria-hidden="true">
+      <div className="pointer-events-none rounded-full bg-white px-4 py-2 shadow-xs">
+        <RailDeliveryLine
+          dateWindow={formatDeliveryWindow(new Date(), stateExtraDays(state))}
+          us={{ stateName: getUsStateName(state), onOpen: () => {} }}
+        />
       </div>
     </div>
   )

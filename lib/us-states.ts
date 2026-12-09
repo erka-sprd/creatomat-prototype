@@ -7,6 +7,9 @@
 
 export type UsState = { code: string; name: string }
 
+/** The delivery dialog's title — create-omat's shipping-calculator.title-us. */
+export const US_DELIVERY_TITLE = "Delivery within the US"
+
 export const US_STATES: UsState[] = [
     { code: "AL", name: "Alabama" },
     { code: "AK", name: "Alaska" },

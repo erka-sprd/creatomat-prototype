@@ -8,7 +8,7 @@ import QuantitySelector from "@/components/quantity-selector"
 import { ScopedDialog, ScopedDialogClose, ScopedDialogTitle } from "@/components/ui/scoped-dialog"
 import StateSearch from "@/components/us-delivery/state-search"
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_OPTIONS, deliveryDateRange } from "@/lib/shipping"
-import { stateExtraDays } from "@/lib/us-states"
+import { US_DELIVERY_TITLE, stateExtraDays } from "@/lib/us-states"
 
 // The /us store's delivery dialog — replica of create-omat's
 // ShippingAndDeliveryDialog + ShippingCalculator on a US locale
@@ -21,10 +21,10 @@ import { stateExtraDays } from "@/lib/us-states"
 //   - the tracking / import-fees hint closes it on every screen size
 // Desktop: a centred modal in the designer frame. Phone: the kit bottom sheet.
 
-const TITLE = "Delivery within the US"
+const TITLE = US_DELIVERY_TITLE
 const MAX_QUANTITY = 999
 
-type UsDeliveryDialogProps = {
+export type UsDeliveryDialogProps = {
     open: boolean
     onOpenChange: (open: boolean) => void
     mobile: boolean
@@ -136,7 +136,7 @@ const LAYOUT = {
 // on. Done stays disabled — the kit's half-transparent, inert state — until
 // the state or the number of items differs from those: until then there is
 // nothing to confirm, and the X / swipe / overlay still dismiss.
-function DialogBody(props: UsDeliveryDialogProps) {
+export function UsDeliveryBody(props: UsDeliveryDialogProps) {
     const startQuantity = Math.max(props.initialQuantity, 1)
     const [startState] = useState(props.shippingState)
     const [quantity, setQuantity] = useState(startQuantity)
@@ -147,13 +147,29 @@ function DialogBody(props: UsDeliveryDialogProps) {
             <div className={layout.body}>
                 <Calculator {...props} quantity={quantity} setQuantity={setQuantity} />
             </div>
-            <div className={layout.footer}>
-                {/* Default kit size (m), as both filter footers use. */}
-                <KitButton className={layout.button} disabled={!changed} onClick={() => props.onOpenChange(false)}>
-                    Done
-                </KitButton>
-            </div>
+            <UsDeliveryFooter mobile={props.mobile} changed={changed} onDone={() => props.onOpenChange(false)} />
         </>
+    )
+}
+
+/** The pinned Done bar — exported for the handoff, which shows both states. */
+export function UsDeliveryFooter({
+    mobile,
+    changed,
+    onDone,
+}: {
+    mobile: boolean
+    changed: boolean
+    onDone: () => void
+}) {
+    const layout = LAYOUT[mobile ? "mobile" : "desktop"]
+    return (
+        <div className={layout.footer}>
+            {/* Default kit size (m), as both filter footers use. */}
+            <KitButton className={layout.button} disabled={!changed} onClick={onDone}>
+                Done
+            </KitButton>
+        </div>
     )
 }
 
@@ -162,7 +178,7 @@ export default function UsDeliveryDialog(props: UsDeliveryDialogProps) {
     if (mobile) {
         return (
             <MobileDrawer open={open} onOpenChange={onOpenChange} title={TITLE} container={props.mobileContainer}>
-                <DialogBody {...props} />
+                <UsDeliveryBody {...props} />
             </MobileDrawer>
         )
     }
@@ -185,7 +201,7 @@ export default function UsDeliveryDialog(props: UsDeliveryDialogProps) {
                     <img src="/icons/icon-close-x.svg" alt="" className="h-6 w-6" />
                 </ScopedDialogClose>
             </div>
-            <DialogBody {...props} />
+            <UsDeliveryBody {...props} />
         </ScopedDialog>
     )
 }

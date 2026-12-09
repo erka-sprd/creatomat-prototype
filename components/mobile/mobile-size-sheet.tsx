@@ -47,6 +47,8 @@ type MobileSizeSheetProps = {
     usDelivery?: { stateName: string | undefined; onOpen: () => void }
     addingToBasket: boolean
     onAddToBasket: () => void
+    /** Portal host; given one, the sheet anchors to it instead of the viewport. */
+    container?: HTMLElement | null
 }
 
 const RED = "text-[var(--sprd-red-600)]"
@@ -105,7 +107,7 @@ function SizeRow({
     )
 }
 
-function DeliveryStrip({
+export function DeliveryStrip({
     extraDays,
     usDelivery,
 }: {
@@ -215,6 +217,7 @@ export default function MobileSizeSheet(props: MobileSizeSheetProps) {
             open={open}
             onOpenChange={onOpenChange}
             title="Select size and quantity"
+            container={props.container}
             heightClassName="h-full max-h-[calc(100%-32px)]"
         >
             <div className={`flex shrink-0 items-center justify-between gap-2 border-b px-4 py-3 ${HAIRLINE}`}>

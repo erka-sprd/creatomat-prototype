@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useMemo, useState } from "react"
+import { useEffect, useId, useMemo, useState } from "react"
 
 import { CloseIcon, SearchIcon } from "@/components/kit-icons"
 import { US_STATES, getUsStateName, searchUsStates } from "@/lib/us-states"
@@ -26,6 +26,13 @@ export default function StateSearch({ value, onChange }: StateSearchProps) {
     const [highlighted, setHighlighted] = useState(-1)
     const suggestions = useMemo(() => searchUsStates(text), [text])
     const showList = open && suggestions.length > 0
+
+    // The field follows the state when it changes from outside (create-omat
+    // remounts its uncontrolled input for the same reason). Typing never
+    // changes `value`, so this cannot fight the shopper's own text.
+    useEffect(() => {
+        setText(getUsStateName(value) ?? "")
+    }, [value])
 
     // Also called with the raw text when Enter is pressed without a highlighted suggestion
     const choose = (raw: string) => {

@@ -13,6 +13,7 @@ import {
   EmbroideryArt,
   PriceCalcArt,
   PrintQualityArt,
+  UsStateArt,
   ViewLabelArt,
   ZoomArt,
 } from "@/components/handoff/handoff-card-art"
@@ -105,6 +106,13 @@ const TINTS = {
     line: "#FBE7C0",
     ink: "#A16207",
     glow: ["245, 158, 11", "249, 115, 22", "220, 38, 38", "236, 72, 153"],
+  },
+  // A delivery teal, #0D9488, with sky, green and blue.
+  teal: {
+    tray: "#E9F8F5",
+    line: "#CFEFE9",
+    ink: "#0F766E",
+    glow: ["13, 148, 136", "56, 189, 248", "34, 197, 94", "59, 130, 246"],
   },
   // The hoop guide's green, #16A34A, with lime, teal and the warning orange.
   green: {
@@ -228,6 +236,17 @@ export const ENTRIES: Entry[] = [
     updated: { date: "November 18, 2026", time: "12:22 PM" },
     status: "live",
     tint: TINTS.navy,
+  },
+  {
+    Art: UsStateArt,
+    slug: "us-state-delivery",
+    title: "US delivery, by state",
+    problem:
+      "“When will it get to me?” — US shoppers see one delivery date for the whole country, though far states and territories take longer.",
+    created: "2026-12-09",
+    updated: { date: "December 9, 2026", time: "11:51 AM" },
+    status: "live",
+    tint: TINTS.teal,
   },
 ]
 
