@@ -49,6 +49,8 @@ type MobileMoreMenuProps = {
      * state to see prices and more"), opening "Delivery within the US".
      */
     usDelivery?: { stateName: string | undefined; extraDays: number; onOpen: () => void }
+    /** Default store: "See prices and more" opens "Delivery Information". */
+    onDeliveryOpen?: () => void
 }
 
 // create-omat's Icon name="truckAlt" — also the size sheet's delivery strip.
@@ -120,7 +122,9 @@ export default function MobileMoreMenu({
     container,
     modal,
     usDelivery,
+    onDeliveryOpen,
 }: MobileMoreMenuProps) {
+    const openDelivery = usDelivery?.onOpen ?? onDeliveryOpen
     const [copied, setCopied] = useState(false)
     const badges = deliveryBadges(usDelivery?.extraDays)
     // create-omat's more-actions keys: prices-and-more / -state / enter-state.
@@ -212,13 +216,13 @@ export default function MobileMoreMenu({
                                     </div>
                                 ))}
                             </div>
-                            {usDelivery ? (
+                            {openDelivery ? (
                                 <button
                                     type="button"
                                     className="w-fit text-left"
                                     onClick={() => {
                                         onOpenChange(false)
-                                        usDelivery.onOpen()
+                                        openDelivery()
                                     }}
                                 >
                                     <SubLink label={deliveryLinkLabel} />

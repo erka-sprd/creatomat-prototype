@@ -13,9 +13,11 @@ type RailDeliveryLineProps = {
     dateWindow: string
     /** Set on the /us store. */
     us?: { stateName: string | undefined; onOpen: () => void }
+    /** Default store: "faster" opens the delivery dialog. */
+    onFaster?: () => void
 }
 
-export default function RailDeliveryLine({ dateWindow, us }: RailDeliveryLineProps) {
+export default function RailDeliveryLine({ dateWindow, us, onFaster }: RailDeliveryLineProps) {
     return (
         <span className="flex items-center gap-1.5 text-[14px] text-black py-0.5 rounded-xs text-left px-0 font-medium">
             <RailTruckIcon />
@@ -39,9 +41,14 @@ export default function RailDeliveryLine({ dateWindow, us }: RailDeliveryLinePro
             ) : (
                 <>
                     <span suppressHydrationWarning>{dateWindow} or</span>
-                    <span className="text-[14px] text-black font-regular underline px-0 py-0">
+                    {/* Opens "Delivery Information", as create-omat's link does. */}
+                    <button
+                        type="button"
+                        onClick={onFaster}
+                        className="cursor-pointer text-[14px] text-black font-regular underline px-0 py-0"
+                    >
                         faster
-                    </span>
+                    </button>
                 </>
             )}
         </span>

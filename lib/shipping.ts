@@ -18,6 +18,35 @@ export const SHIPPING_OPTIONS: {
   { id: "express", label: "Express", price: 15.99, minDays: 1, maxDays: 2, color: "text-green-500" },
 ]
 
+// The default store's "Select country" list. create-omat fetches the countries
+// and their dates from shipping-service; the prototype fakes both — Germany is
+// home, neighbours take a day longer, the rest of Europe two, further away more.
+export const DEFAULT_SHIPPING_COUNTRY = "DE"
+
+export const SHIPPING_COUNTRIES: { code: string; name: string; extraDays: number }[] = [
+  { code: "AT", name: "Austria", extraDays: 1 },
+  { code: "BE", name: "Belgium", extraDays: 1 },
+  { code: "DK", name: "Denmark", extraDays: 1 },
+  { code: "FI", name: "Finland", extraDays: 2 },
+  { code: "FR", name: "France", extraDays: 1 },
+  { code: "DE", name: "Germany", extraDays: 0 },
+  { code: "IE", name: "Ireland", extraDays: 2 },
+  { code: "IT", name: "Italy", extraDays: 2 },
+  { code: "LU", name: "Luxembourg", extraDays: 1 },
+  { code: "NL", name: "Netherlands", extraDays: 1 },
+  { code: "NO", name: "Norway", extraDays: 4 },
+  { code: "PL", name: "Poland", extraDays: 1 },
+  { code: "PT", name: "Portugal", extraDays: 2 },
+  { code: "ES", name: "Spain", extraDays: 2 },
+  { code: "SE", name: "Sweden", extraDays: 2 },
+  { code: "CH", name: "Switzerland", extraDays: 3 },
+  { code: "GB", name: "United Kingdom", extraDays: 3 },
+  { code: "US", name: "United States", extraDays: 5 },
+]
+
+export const countryExtraDays = (code: string) =>
+  SHIPPING_COUNTRIES.find(c => c.code === code)?.extraDays ?? 0
+
 // Delivery window calculated from today + min/max days. Runs client-side.
 // `extraDays` pushes the whole window out — the /us store's far states and
 // territories (stateExtraDays in lib/us-states.ts).

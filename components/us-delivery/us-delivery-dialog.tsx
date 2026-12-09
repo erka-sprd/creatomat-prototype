@@ -40,6 +40,9 @@ export type UsDeliveryDialogProps = {
     unitPrice: number
 }
 
+export const SHIPPING_HINT =
+    "Tracking number provided. Import taxes, customs duties and fees may apply upon delivery."
+
 const formatPrice = (n: number) => `${n.toFixed(2).replace(".", ",")} €`
 
 const OPTION_COLOR: Record<string, string> = {
@@ -48,8 +51,16 @@ const OPTION_COLOR: Record<string, string> = {
     express: "text-[#007D38]",
 }
 
-function OptionsTable({ state, orderValue, mobile }: { state?: string; orderValue: number; mobile: boolean }) {
-    const extra = stateExtraDays(state)
+/** The options and their dates, pushed out by `extraDays` — shared with the default store's dialog. */
+export function OptionsTable({
+    extraDays: extra,
+    orderValue,
+    mobile,
+}: {
+    extraDays: number
+    orderValue: number
+    mobile: boolean
+}) {
     return (
         <table className="w-full border border-neutral-200">
             {!mobile && (
@@ -102,13 +113,11 @@ function Calculator({
                 <QuantitySelector quantity={quantity} onChange={setQuantity} min={1} max={MAX_QUANTITY} />
             </div>
             <OptionsTable
-                state={props.shippingState}
+                extraDays={stateExtraDays(props.shippingState)}
                 orderValue={quantity * props.unitPrice}
                 mobile={props.mobile}
             />
-            <p className="bg-neutral-100 p-4 text-sm">
-                Tracking number provided. Import taxes, customs duties and fees may apply upon delivery.
-            </p>
+            <p className="bg-neutral-100 p-4 text-sm">{SHIPPING_HINT}</p>
         </div>
     )
 }

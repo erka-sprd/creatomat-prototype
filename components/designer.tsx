@@ -112,6 +112,7 @@ import MobileEditorBar, {
   type MobileEditorBarPanel,
 } from "@/components/mobile/mobile-editor-bar"
 import MobileMoreMenu from "@/components/mobile/mobile-more-menu"
+import DeliveryInfoDialog from "@/components/us-delivery/delivery-info-dialog"
 import RailDeliveryLine from "@/components/us-delivery/rail-delivery-line"
 import UsDeliveryDialog from "@/components/us-delivery/us-delivery-dialog"
 import MobilePanelsDrawer from "@/components/mobile/mobile-panels-drawer"
@@ -143,7 +144,6 @@ import { shapeBoxScale, shapedImageStyle, type ShapeDef } from "@/lib/shapes"
 import { EffectsPanel } from "@/components/ui/effects-panel/EffectsPanel"
 import { defaultEffectValues, type AppliedEffect, type EffectDef } from "@/lib/effects"
 import { effectRenderKey, renderEffect } from "@/lib/effect-render"
-import { CurvedText } from "@/components/ui/text-path/CurvedText"
 import { ImageColorsPanel } from "@/components/ui/image-colors-panel/ImageColorsPanel"
 import { currentColors, extractArtworkColors, withRecolor, type Recolor } from "@/lib/image-colors"
 import { recolorKey, renderRecolor } from "@/lib/recolor-render"
@@ -154,6 +154,7 @@ import {
   recolorsOnThreads,
   threadColorName,
 } from "@/lib/thread-colors"
+import { CurvedText } from "@/components/ui/text-path/CurvedText"
 import { TextPathPanel } from "@/components/ui/text-path/TextPathPanel"
 import {
   type TextCurveId,
@@ -1193,10 +1194,10 @@ export default function Designer({
     // The effect on it (lib/effects) and its slider values, from the Effects
     // panel; drawn by lib/effect-render into effectSrcs.
     effect?: AppliedEffect
-    // Mirrored on either axis (lib/flip), from the editor bar's Flip menu.
     // Its colour swaps (lib/image-colors), from the Image Colors panel: each
     // replaces one of the image's artwork colours; drawn by lib/recolor-render.
     recolors?: Recolor[]
+    // Mirrored on either axis (lib/flip), from the editor bar's Flip menu.
     flipX?: boolean
     flipY?: boolean
   }
@@ -1244,7 +1245,6 @@ export default function Designer({
     ...g,
     src: graphicDisplaySrc(g),
   })
-  // Id of the AI graphic that was just snapped back to its maximum size — drives
 
   // Each image's artwork colours (lib/image-colors), read once per source —
   // what the Image Colors panel offers to change. An image that could not be
@@ -1262,6 +1262,7 @@ export default function Designer({
   }, [graphicElements])
   const selectedGraphicArtwork = selectedGraphic ? (artworkColors[selectedGraphic.src] ?? []) : []
   const selectedGraphicColors = currentColors(selectedGraphicArtwork, selectedGraphic?.recolors)
+  // Id of the AI graphic that was just snapped back to its maximum size — drives
   // the notice above the object.
   const [aiSizeCappedId, setAiSizeCappedId] = useState<string | null>(null)
   // Id of the object whose resize just ran into its own smallest stitchable
@@ -1381,7 +1382,6 @@ export default function Designer({
   // saved preference, so it returns when they switch back to a textile product.
   const embroiderySupported = !!productData?.embroidery
   const effectivePrintTechnique = embroiderySupported ? printTechnique : "standard"
-  const [previewLoading, setPreviewLoading] = useState(false)
   // Embroidery stitches thread colours only (create-omat's
   // EmbroideryRestrictions): while it's the technique, every design colour and
   // text colour that isn't a thread colour moves to the nearest one — on the
@@ -1414,6 +1414,7 @@ export default function Designer({
       )
     }
   }, [threadColorsOnly, graphicElements, textElements, artworkColors])
+  const [previewLoading, setPreviewLoading] = useState(false)
   // Flattened design (text + graphics combined) for the print-technique close-up,
   // and its embroidery-rendered counterpart.
   const [designDataUrl, setDesignDataUrl] = useState<string | null>(null)
@@ -1447,10 +1448,10 @@ export default function Designer({
   // Swallows the click that fires right after a drag / resize, so the
   // outside-click handler doesn't deselect the object the user just manipulated.
   const suppressClickRef = useRef(false)
-  const suppressNextClick = () => {
   // Set when a press landed on a design's transparent pixels with nothing
   // under them: the click that follows counts as a click on the empty canvas.
   const passThroughClickRef = useRef(false)
+  const suppressNextClick = () => {
     suppressClickRef.current = true
     setTimeout(() => {
       suppressClickRef.current = false
@@ -2274,7 +2275,6 @@ export default function Designer({
     )
   }
 
-  // The Effects panels' pick: the effect at its default slider values (null
   // The Image Colors panel: swap one of the selected image's artwork colours,
   // or take every swap off again (create-omat's changeDesignColor and
   // changeDesignToOriginalColors).
@@ -2291,6 +2291,7 @@ export default function Designer({
     setGraphicElements(prev => prev.map(g => (g.id === id ? { ...g, recolors: [] } : g)))
   }
 
+  // The Effects panels' pick: the effect at its default slider values (null
   // takes it off). Picking the image's current effect again keeps its values.
   const applyEffectToSelectedGraphic = (effect: EffectDef | null) => {
     const id = selectedGraphicId
@@ -2669,10 +2670,10 @@ export default function Designer({
   // Deselect text on clicks anywhere outside the text element / editor bar / color panel.
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
-      // A drag / resize / pan just ended — ignore the click it produced.
       // Read once and cleared, so it only ever covers its own click.
       const passedThrough = passThroughClickRef.current
       passThroughClickRef.current = false
+      // A drag / resize / pan just ended — ignore the click it produced.
       if (suppressClickRef.current) return
       if (selectionLockedRef.current) return
       const target = e.target as HTMLElement | null
@@ -2687,8 +2688,8 @@ export default function Designer({
         target.closest("[data-font-panel]") ||
         target.closest("[data-shape-panel]") ||
         target.closest("[data-effects-panel]") ||
-        target.closest("[data-text-path-panel]") ||
         target.closest("[data-image-colors-panel]") ||
+        target.closest("[data-text-path-panel]") ||
         // Any bottom sheet. The mobile edit sheet is portalled to <body>, so
         // without this every tap on one of its tabs read as a click outside
         // the selection: the text got deselected and the sheet closed under
@@ -3185,7 +3186,6 @@ export default function Designer({
       moved: false,
     }
   }
-  // The green hoop guide inside the object being resized (embroidery flow):
 
   // create-omat (img.ly) picks by pixel: a press on a design's transparent
   // part goes to whatever lies under it. The top design or text whose visible
@@ -3228,6 +3228,7 @@ export default function Designer({
     const empty = graphicPassesThrough(e, el) && !canvasElementAt(e.clientX, e.clientY)
     node.style.cursor = empty ? "default" : ""
   }
+  // The green hoop guide inside the object being resized (embroidery flow):
   // drawn in the object's own box, so it rotates with it, and sized relative to
   // it — it grows as the object shrinks and meets the frame when they match.
   // An arrow runs from the dragged corner to the guide's matching corner,
@@ -4105,10 +4106,10 @@ export default function Designer({
       g.height,
       g.src,
       g.rotation,
-    ]),
       !!g.flipX,
       !!g.flipY,
       recolorKey(g.recolors),
+    ]),
   })
   // Decide what shows on the canvas for the embroidery technique:
   //  - selected/manipulating/editing -> flat element (no loader)
@@ -5193,7 +5194,6 @@ export default function Designer({
         im.src = src
       })
 
-    const flatten = async () => {
     // What gets stitched is always on thread colours — also in the technique
     // dialog's close-up, shown before the switch has moved the design there.
     // (DTF prints in full colour and keeps its own.)
@@ -5201,11 +5201,12 @@ export default function Designer({
       const artwork = artworkColors[g.src]
       return artwork && !dtf ? recolorsOnThreads(artwork, g.recolors) : g.recolors
     }
+    const flatten = async () => {
       const graphics = visibleGraphicElements
-      // Normalize to zoom-1 so the rendered design (designBbox fractions) is
       const texts = visibleTextElements.map(t =>
         dtf || isThreadColor(t.color) ? t : { ...t, color: nearestThreadColor(t.color) }
       )
+      // Normalize to zoom-1 so the rendered design (designBbox fractions) is
       // zoom-independent and matches the flat text (which renders at fontSize*zoom).
       const baseW = printAreaPxSize.width / zoom
       const baseH = printAreaPxSize.height / zoom
@@ -5478,8 +5479,8 @@ export default function Designer({
     editingTextId,
     elementSelected,
     dtfZoomStep,
-  ])
     artworkColors,
+  ])
 
   // When switching views (print areas), clear any stale selection / editing
   // that points to an element that doesn't live in the new print area.
@@ -5731,6 +5732,8 @@ export default function Designer({
   // follows what the shopper picks in the dialog. Not persisted, as there.
   const [shippingState, setShippingState] = useState(detectedShippingState)
   const [usDeliveryOpen, setUsDeliveryOpen] = useState(false)
+  // Default store: "Delivery Information", from the rail's "or faster" and More Actions.
+  const [deliveryInfoOpen, setDeliveryInfoOpen] = useState(false)
   const shippingStateName = getUsStateName(shippingState)
   const deliveryWindow = useMemo(
     () => formatDeliveryWindow(new Date(), usStore ? stateExtraDays(shippingState) : 0),
@@ -8677,11 +8680,11 @@ export default function Designer({
               isEmbroidery={effectivePrintTechnique === "embroidery"}
               onShape={() => toggleImagePanel("shapes")}
               onEffects={() => toggleImagePanel("effects")}
+              colors={selectedGraphicColors}
+              onColors={() => toggleImagePanel("colors")}
               onFlip={flipSelectedGraphic}
               onDuplicate={duplicateSelectedGraphic}
               onDelete={deleteSelectedGraphic}
-              colors={selectedGraphicColors}
-              onColors={() => toggleImagePanel("colors")}
             />
 
             {/* Desktop Shape and Effects panels — create-omat's GridPanel on
@@ -8701,9 +8704,6 @@ export default function Designer({
                 onPick={applyEffectToSelectedGraphic}
                 onValueChange={changeSelectedGraphicEffectValue}
               />
-            </div>
-
-            {/* Mobile text editor bar — rendered here, beside the design bar,
               <ImageColorsPanel
                 open={imagePanelShown === "colors"}
                 onClose={() => setImagePanel(null)}
@@ -8716,6 +8716,9 @@ export default function Designer({
                 onReset={resetSelectedGraphicColors}
                 threads={threadColorsOnly}
               />
+            </div>
+
+            {/* Mobile text editor bar — rendered here, beside the design bar,
                 so both are positioned against the canvas: they are the same
                 floating pill in the same place, one per selection type. On
                 mobile a tap selects and shows this; the sheet opens only when
@@ -8817,9 +8820,6 @@ export default function Designer({
               onClose={() => setTextColorPanelOpen(false)}
               currentColor={selectedText?.color ?? "#000000"}
               onChange={color => updateSelectedText({ color, colorSet: true })}
-            />
-
-            <FontPanel
               // Embroidery: the thread colours, under their names.
               palette={threadColorsOnly ? THREAD_PALETTE : undefined}
               colorLabel={
@@ -8827,6 +8827,9 @@ export default function Designer({
                   ? threadColorName(selectedText.color)
                   : undefined
               }
+            />
+
+            <FontPanel
               open={fontPanelOpen && !!selectedText}
               onClose={() => setFontPanelOpen(false)}
               currentFontFamily={selectedText?.fontFamily ?? DEFAULT_FONT_FAMILY}
@@ -10360,6 +10363,7 @@ export default function Designer({
                       ? { stateName: shippingStateName, onOpen: () => setUsDeliveryOpen(true) }
                       : undefined
                   }
+                  onFaster={() => setDeliveryInfoOpen(true)}
                 />
 
                 <span className="flex items-center gap-1.5 text-[14px] text-black py-0.5 rounded-xs text-left px-0 font-medium">
@@ -10771,7 +10775,19 @@ export default function Designer({
             ? { stateName: shippingStateName, extraDays: stateExtraDays(shippingState), onOpen: () => setUsDeliveryOpen(true) }
             : undefined
         }
+        onDeliveryOpen={() => setDeliveryInfoOpen(true)}
       />
+      {!usStore && (
+        <DeliveryInfoDialog
+          open={deliveryInfoOpen}
+          onOpenChange={setDeliveryInfoOpen}
+          mobile={isDlgMobile}
+          container={creatomatContainer}
+          mobileContainer={null}
+          initialQuantity={totalSelected}
+          unitPrice={unitPrice}
+        />
+      )}
       {usStore && (
         <UsDeliveryDialog
           open={usDeliveryOpen}
@@ -10835,6 +10851,13 @@ export default function Designer({
         }}
         graphicTab={imagePanel ?? "shapes"}
         onGraphicTabChange={setImagePanel}
+        graphicColors={selectedGraphicArtwork.map((initialColor, i) => ({
+          initialColor,
+          currentColor: selectedGraphicColors[i] ?? initialColor,
+        }))}
+        onGraphicColorChange={changeSelectedGraphicColor}
+        onGraphicColorsReset={resetSelectedGraphicColors}
+        threads={threadColorsOnly}
         graphicShapeId={selectedGraphic?.shape ?? null}
         onShapeChange={applyShapeToSelectedGraphic}
         graphicEffect={selectedGraphic?.effect ?? null}
@@ -10851,13 +10874,6 @@ export default function Designer({
                 textAlign: selectedText.textAlign ?? "left",
                 bold: !!selectedText.bold,
                 italic: !!selectedText.italic,
-        graphicColors={selectedGraphicArtwork.map((initialColor, i) => ({
-          initialColor,
-          currentColor: selectedGraphicColors[i] ?? initialColor,
-        }))}
-        onGraphicColorChange={changeSelectedGraphicColor}
-        onGraphicColorsReset={resetSelectedGraphicColors}
-        threads={threadColorsOnly}
                 underline: !!selectedText.underline,
               }
             : null
