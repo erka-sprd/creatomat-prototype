@@ -211,7 +211,7 @@ export const ENTRIES: Entry[] = [
     problem:
       "“Why can't I add this to my basket?” — embroidery problems surface only at checkout, say little about what's wrong, and offer no way to fix them.",
     created: "2026-10-29",
-    updated: { date: "November 12, 2026", time: "3:28 PM" },
+    updated: { date: "December 10, 2026", time: "11:49 AM" },
     status: "live",
     tint: TINTS.green,
   },

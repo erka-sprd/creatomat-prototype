@@ -15,6 +15,7 @@ import {
   SIMPLIFY_RUN_MS,
   THIN_LINE_GRAPHIC_SRC,
   ZOOM_STOPS,
+  ZOOM_TIP_LOUPE_TEXT,
 } from "@/lib/designer-constants"
 import type { CanvasProduct } from "@/components/handoff/embroidery-canvas"
 import {
@@ -25,6 +26,7 @@ import {
   PRODUCT_PX,
   type SceneDesign,
   type SceneDevice,
+  type Beat,
   type SceneState,
   type Step,
 } from "@/components/handoff/embroidery-scene"
@@ -116,24 +118,63 @@ export function CheckScene({ product, showSteps }: SceneProps) {
 const ZOOM_TIP_STEPS: Step[] = [
   {
     when: "first stitched preview of the session",
-    then: "“Zoom in” is the only way on",
+    then: "a magnifier drifts over the design, enlarging what's under it",
   },
   {
-    when: "“Zoom in” is clicked, or any zoom",
-    then: "one zoom step — never again this session",
+    when: "the magnifier or its bubble is clicked, or any zoom",
+    then: "it fades, one zoom step — never again this session",
   },
 ]
 const ZOOM_TIP_START: Partial<SceneState> = {
   designs: [{ id: "a", src: MUSHROOM, cx: 0.5, cy: 0.38, size: 0.85, selected: true }],
 }
+/** The magnifier drifting before it's clicked — long enough to see it move. */
+const ZOOM_TIP_DRIFT_MS = 5000
+/** Its fade on the click (ZoomTipLoupe's own), before the zoom. */
+const ZOOM_TIP_EXIT_MS = 300
 const ZOOM_TIP = timeline(
   ...click(OUTSIDE, all({ row: false, loader: true }, design("a", { selected: false })), 1200),
   [
     EMBROIDERY_MIN_LOADER_MS,
-    all({ step: 0, loader: false, zoomTip: true, cursor: null }, design("a", { stitched: true })),
+    all({ step: 0, loader: false, row: true, zoomTip: true, cursor: null }, design("a", { stitched: true })),
   ],
-  ...click({ button: "Zoom in" }, { step: 1, zoomTip: false, zoom: ZOOM_STOPS[1], row: true, cursor: null }, 2200)
+  ...click({ label: ZOOM_TIP_LOUPE_TEXT }, { step: 1, zoomTip: "leaving" }, ZOOM_TIP_DRIFT_MS),
+  [ZOOM_TIP_EXIT_MS, { zoomTip: false, zoom: ZOOM_STOPS[1], zoomOnDesign: true, cursor: null }]
 )
+
+// The magnifier held on: the stitched design with the tip up and nothing
+// scripted, so its drift and bubble can be studied.
+const ZOOM_TIP_STILL_START: Partial<SceneState> = {
+  zoomTip: true,
+  // Just the canvas and the tip — no bottom row.
+  row: false,
+  // In the print area's middle, which the layout puts in the stage's middle.
+  designs: [{ id: "a", src: MUSHROOM, cx: 0.5, cy: 0.5, size: 0.85, stitched: true }],
+}
+const NO_BEATS: Beat[] = []
+/** Long, so the loop's reset to the start never shows. */
+const STILL_CYCLE_MS = 24 * 60 * 60 * 1000
+/** A short stage: just room for the design and the bubble over it. */
+const STILL_STAGE_H = 300
+/** The bubble rides above the glass, so the design sits a little low to centre the two. */
+const STILL_BUBBLE_ROOM_PX = 20
+const STILL_LAYOUT = { productPx: PRODUCT_PX, focusY: STILL_STAGE_H / 2 + STILL_BUBBLE_ROOM_PX }
+
+export function ZoomTipStill({ product }: { product: CanvasProduct | null }) {
+  return (
+    <Scene
+      product={product}
+      steps={ZOOM_TIP_STEPS}
+      initial={ZOOM_TIP_STILL_START}
+      showSteps={false}
+      device={{ hideControls: true }}
+      beats={NO_BEATS}
+      cycleMs={STILL_CYCLE_MS}
+      height={STILL_STAGE_H}
+      layout={STILL_LAYOUT}
+    />
+  )
+}
 
 export function ZoomTipScene({ product, showSteps, device }: SceneProps) {
   return (

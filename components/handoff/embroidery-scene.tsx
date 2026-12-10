@@ -27,14 +27,13 @@ import {
   TRASH_BUTTON_CLASS,
   TRASH_BUTTON_SIZE,
   TRASH_OFFSET,
-  ZOOM_HINT_TEXT,
 } from "@/lib/designer-constants"
+import { ZoomTipLoupe } from "@/components/zoom-tip-loupe"
 import {
   EmbroideryIssueDock,
   EmbroideryMaxSizeBadge,
   EmbroideryPreviewDock,
   EmbroiderySimplifyDock,
-  EmbroideryZoomTipDock,
   type EmbroideryDesignIssue,
   type EmbroiderySizeStatus,
 } from "@/components/embroidery-label"
@@ -185,7 +184,10 @@ export type SceneState = {
   green: "good" | "print-switched" | "print-good" | null
   loader: boolean
   ai: EmbroideryDesignIssue | null
-  zoomTip: boolean
+  /** The magnifier on the stitched design (ZoomTipLoupe); "leaving" as it fades on its click. */
+  zoomTip: boolean | "leaving"
+  /** Zoom onto the design — its middle brought to the frame's — not the print area. */
+  zoomOnDesign: boolean
   solutions: EmbroideryDesignIssue | null
   shake: number
   flash: number
@@ -211,6 +213,7 @@ export const BASE_STATE: SceneState = {
   loader: false,
   ai: null,
   zoomTip: false,
+  zoomOnDesign: false,
   solutions: null,
   shake: 0,
   flash: 0,
@@ -326,11 +329,14 @@ function DesignView({
   geo,
   shownSrc,
   instant,
+  onStitched,
 }: {
   d: SceneDesign
   geo: Geo
   shownSrc: string
   instant: boolean
+  /** The stitched render's image, once made — what the zoom tip magnifies. */
+  onStitched?: (dataUrl: string) => void
 }) {
   // Held by a corner, its size is played frame by frame (useTweenedSizes) —
   // the box follows that, with no CSS tween of its own.
@@ -367,6 +373,7 @@ function DesignView({
         <EmbroideryPreview
           src={shownSrc}
           maxSize={PRODUCT_PX}
+          onRendered={onStitched}
           className="animate-in fade-in absolute inset-0 size-full duration-300"
         />
       )}
@@ -496,7 +503,10 @@ export function Scene({
   showSteps = true,
   layout: ownLayout,
   device = {},
+  height,
 }: {
+  /** A shorter stage than the scenes' own, for a still (desktop only). */
+  height?: number
   product: CanvasProduct | null
   steps: Step[]
   initial: Partial<SceneState>
@@ -517,7 +527,7 @@ export function Scene({
   // Driven from outside when given (the mobile frame, from its page's bar).
   const autoPlay = device.autoPlay ?? ownAutoPlay
   const restart = ownRestart + (device.restartSignal ?? 0)
-  const stageH = mobile ? MOBILE_STAGE_H : STAGE_HEIGHT_PX
+  const stageH = mobile ? MOBILE_STAGE_H : (height ?? STAGE_HEIGHT_PX)
   const boxRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const inView = useInView(boxRef)
@@ -607,6 +617,32 @@ export function Scene({
   } else if (aim) cursorAt = measured
 
   const shown = designs.filter(d => !d.gone)
+  // The zoom tip's magnifier sits on the first stitched design, magnifying
+  // its stitched render (as the designer's does) once that is made.
+  const [stitchedSrcs, setStitchedSrcs] = useState<Record<string, string>>({})
+  const tipDesign = state.zoomTip ? shown.find(d => d.stitched && stitchedSrcs[d.id]) : undefined
+  const tipGeo = tipDesign && area ? geoOf(tipDesign) : null
+  const tip =
+    tipDesign && tipGeo && area
+      ? {
+          bbox: {
+            x: tipGeo.left / area.width,
+            y: tipGeo.top / area.height,
+            w: tipGeo.width / area.width,
+            h: tipGeo.height / area.height,
+          },
+          closeUp: { src: stitchedSrcs[tipDesign.id], width: tipGeo.width, height: tipGeo.height },
+        }
+      : null
+  // The middle of the first design, for a zoom onto it (zoomOnDesign).
+  const focusGeo = state.zoomOnDesign && shown[0] && area ? geoOf(shown[0]) : null
+  const zoomFocus =
+    focusGeo && area && state.zoom > 1
+      ? {
+          x: area.left + focusGeo.left + focusGeo.width / 2,
+          y: area.top + focusGeo.top + focusGeo.height / 2,
+        }
+      : null
   const aimResizing = !!aim && "design" in aim && !!designs.find(x => x.id === aim.design)?.resizing
   const boxes = shown.map(geoOf).filter((g): g is Geo => g !== null)
   const groupBox =
@@ -643,8 +679,18 @@ export function Scene({
           <div
             className="absolute inset-0"
             style={{
-              transform: `scale(${state.zoom})`,
-              transformOrigin: `${stageW / 2}px ${layout ? area.top + area.height / 2 : FOCUS_Y}px`,
+              // Zoomed on the design: its middle held still and brought to
+              // the frame's middle. (At scale 1 the origin doesn't show, so
+              // switching to it doesn't jump.)
+              ...(zoomFocus
+                ? {
+                    transform: `translate(${stageW / 2 - zoomFocus.x}px, ${stageH / 2 - zoomFocus.y}px) scale(${state.zoom})`,
+                    transformOrigin: `${zoomFocus.x}px ${zoomFocus.y}px`,
+                  }
+                : {
+                    transform: `scale(${state.zoom})`,
+                    transformOrigin: `${stageW / 2}px ${layout ? area.top + area.height / 2 : FOCUS_Y}px`,
+                  }),
               transition: instant ? "none" : "transform 500ms cubic-bezier(0.4,0,0.2,1)",
             }}
           >
@@ -676,10 +722,21 @@ export function Scene({
                       geo={g}
                       shownSrc={aiResult(d) ?? d.src}
                       instant={instant}
+                      onStitched={url =>
+                        setStitchedSrcs(s => (s[d.id] === url ? s : { ...s, [d.id]: url }))
+                      }
                     />
                   )
                 )
               })}
+              <ZoomTipLoupe
+                open={!!tip}
+                bbox={tip?.bbox ?? null}
+                closeUp={tip?.closeUp ?? null}
+                zIndex={40}
+                exiting={state.zoomTip === "leaving"}
+                onZoomIn={() => {}}
+              />
               {groupBox && (
                 <div
                   aria-hidden="true"
@@ -742,7 +799,6 @@ export function Scene({
         <EmbroideryIssueDock status={state.green} onSeeOptions={() => {}} />
         <EmbroideryPreviewDock loading={state.loader} durationMs={EMBROIDERY_MIN_LOADER_MS} />
         <EmbroiderySimplifyDock issue={state.ai} />
-        <EmbroideryZoomTipDock text={state.zoomTip ? ZOOM_HINT_TEXT : null} onZoomIn={() => {}} />
         {mobile && (
           <MobileChrome
             state={state}

@@ -85,9 +85,6 @@ export const SWITCH_CONFIRM_MS = 2000
 // How long "Simplifying design for embroidery" runs before the result is
 // offered for review.
 export const SIMPLIFY_RUN_MS = 4000
-// The earlier zoom tip's sentence — now only on the embroidery handoff's
-// demo (EmbroideryZoomTipDock); the designer uses ZoomTipLoupe.
-export const ZOOM_HINT_TEXT = "Preview is done. Zoom in to check the stitch details"
 // The session's first stitched preview: a magnifier drifting over the design
 // with this bubble (ZoomTipLoupe) — the green message read as a success and
 // was missed.

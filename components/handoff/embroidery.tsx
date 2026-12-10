@@ -12,7 +12,7 @@
  */
 
 import { Fragment, useEffect, useState } from "react"
-import { EMBROIDERY_MIN_LOADER_MS } from "@/lib/designer-constants"
+import { EMBROIDERY_MIN_LOADER_MS, ZOOM_TIP_LOUPE_TEXT } from "@/lib/designer-constants"
 import {
   EmbroideryMaxSizeBadge,
   EmbroideryPreviewStatus,
@@ -37,6 +37,7 @@ import {
   SwitchOnScene,
   TextScene,
   ZoomTipScene,
+  ZoomTipStill,
 } from "@/components/handoff/embroidery-scripts"
 import {
   Brief,
@@ -276,16 +277,19 @@ export default function Embroidery() {
         n={2}
         kicker="Zoom tip"
         title="The first preview asks to be looked at closely"
-        line="Once per session — “Zoom in” is the only way on"
+        line="Once per session — a magnifier drifts over the stitches until it's clicked"
         note={
           <>
-            &ldquo;Preview is done…&rdquo; and &ldquo;Checking quality&rdquo; need new translation
-            keys; &ldquo;Creating preview&rdquo; has one in every locale. Once per session:
-            sessionStorage <code>embroidery-zoom-hint-seen</code>.
+            &ldquo;{ZOOM_TIP_LOUPE_TEXT}&rdquo; and &ldquo;Checking quality&rdquo; need new
+            translation keys; &ldquo;Creating preview&rdquo; has one in every locale. Once per
+            session: sessionStorage <code>embroidery-zoom-hint-seen</code>.
           </>
         }
         after={
           <>
+            <Demo padding="p-3.5" className="mt-4 overflow-x-auto">
+              <ZoomTipStill product={product} />
+            </Demo>
             <p className="ho-caption">
               The loader: one width per language, the longer statement&rsquo;s
             </p>
