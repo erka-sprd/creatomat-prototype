@@ -1089,20 +1089,7 @@ body.designer-mobile [contenteditable="true"] {
   }
 }
 
-/* TEMPORARY — the zoom tip alternatives (zoom-tip-variants.tsx): a ring
-   pulsing out of the close-up, and the on-design magnifier popping in. */
-@keyframes zoom-tip-ring {
-  0% {
-    box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.35);
-  }
-  70%,
-  100% {
-    box-shadow: 0 0 0 12px rgba(0, 0, 0, 0);
-  }
-}
-.zoom-tip-ring {
-  animation: zoom-tip-ring 1.6s ease-out infinite;
-}
+/* The zoom tip's magnifier (zoom-tip-loupe.tsx) popping in on the design. */
 @keyframes zoom-tip-loupe-in {
   from {
     opacity: 0;
@@ -1117,7 +1104,6 @@ body.designer-mobile [contenteditable="true"] {
   animation: zoom-tip-loupe-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .zoom-tip-ring,
   .zoom-tip-loupe-in {
     animation: none;
   }

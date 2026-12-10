@@ -2,120 +2,18 @@
 
 import { useEffect, useRef, useState } from "react"
 
-import { dockClass, dockDelay, useDockPresence } from "@/components/embroidery-label"
-import { KitButton } from "@/components/kit-button"
 import {
   ZOOM_TIP_LOUPE_PERIOD_MS,
   ZOOM_TIP_LOUPE_TEXT,
   ZOOM_TIP_MAGNIFY,
-  ZOOM_TIP_TASK_BODY,
-  ZOOM_TIP_TASK_TITLE,
 } from "@/lib/designer-constants"
 
-// TEMPORARY — two alternatives to the green "Preview is done" zoom tip
-// (EmbroideryZoomTipDock), which read as a success message and got missed.
+// The zoom tip on the session's first stitched preview. It replaced a green
+// "Preview is done" message under the canvas (EmbroideryZoomTipDock, still on
+// the embroidery handoff), which read as a success message and was missed.
 
 /** The stitched render and the size it's drawn at on the canvas, in px. */
 export type StitchCloseUp = { src: string; width: number; height: number }
-
-function MagnifierIcon({ className = "size-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={className}>
-      <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" strokeWidth="2.2" />
-      <path d="M15.5 15.5 21 21" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-      <path
-        d="M10.5 7.5v6M7.5 10.5h6"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  )
-}
-
-/** A round window onto the middle of the stitched render, magnified. */
-function CloseUp({ closeUp, size }: { closeUp: StitchCloseUp; size: number }) {
-  const w = closeUp.width * ZOOM_TIP_MAGNIFY
-  const h = closeUp.height * ZOOM_TIP_MAGNIFY
-  return (
-    <span
-      aria-hidden="true"
-      className="block rounded-full bg-neutral-100 bg-no-repeat"
-      style={{
-        width: size,
-        height: size,
-        backgroundImage: `url(${closeUp.src})`,
-        backgroundSize: `${w}px ${h}px`,
-        backgroundPosition: `${size / 2 - w / 2}px ${size / 2 - h / 2}px`,
-      }}
-    />
-  )
-}
-
-// A: a to-do, not a result. Same spot as today's tip, holding the row back
-// the same way, but neutral (no green ✓), led by what to do, with a close-up
-// of the real stitches as the reason to look — and a primary button.
-export function ZoomTipTaskDock({
-  open,
-  closeUp,
-  onZoomIn,
-}: {
-  open: boolean
-  closeUp: StitchCloseUp | null
-  onZoomIn: () => void
-}) {
-  const [shownCloseUp, setShownCloseUp] = useState(closeUp)
-  if (closeUp && closeUp !== shownCloseUp) setShownCloseUp(closeUp)
-  const { mounted, entered } = useDockPresence(open)
-  if (!mounted) return null
-  return (
-    <div
-      aria-hidden={!entered}
-      className={dockClass(entered)}
-      style={{ transitionDelay: dockDelay(entered) }}
-    >
-      <div
-        role="status"
-        className="flex items-center gap-4 rounded-2xl border border-neutral-200 bg-white p-3 pr-4 shadow-[0_8px_24px_rgba(0,0,0,0.12)] max-dlg:w-[calc(100cqw-48px)]"
-      >
-        <button
-          type="button"
-          onClick={onZoomIn}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="zoom-tip-ring relative shrink-0 cursor-pointer rounded-full border-2 border-black"
-        >
-          {shownCloseUp ? (
-            <CloseUp closeUp={shownCloseUp} size={56} />
-          ) : (
-            <span className="flex size-14 items-center justify-center rounded-full bg-neutral-100">
-              <MagnifierIcon className="size-6" />
-            </span>
-          )}
-          <span className="absolute -right-1 -bottom-1 flex size-6 items-center justify-center rounded-full bg-black text-white">
-            <MagnifierIcon className="size-3.5" />
-          </span>
-        </button>
-        <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-sm leading-tight font-semibold text-black">
-            {ZOOM_TIP_TASK_TITLE}
-          </span>
-          <span className="text-xs leading-snug text-neutral-600 dlg:max-w-56">
-            {ZOOM_TIP_TASK_BODY}
-          </span>
-        </div>
-        <KitButton
-          onClick={onZoomIn}
-          tabIndex={entered ? 0 : -1}
-          className="shrink-0 whitespace-nowrap"
-          startIcon={<MagnifierIcon />}
-        >
-          Zoom in
-        </KitButton>
-      </div>
-    </div>
-  )
-}
 
 // Where the magnifier is over the design, as fractions of it, `t` ms in: a
 // slow figure-of-eight around the middle, kept inside the design.
@@ -128,7 +26,7 @@ const stopPress = (e: { stopPropagation: () => void }) => e.stopPropagation()
 // How long the glass and bubble take to shrink away once clicked.
 const LOUPE_EXIT_MS = 300
 
-// B: on the design itself. The stitched preview stays as it is, and a
+// On the design itself. The stitched preview stays as it is, and a
 // magnifying glass drifts slowly over it, showing the part under it bigger
 // (ZOOM_TIP_MAGNIFY) — with a dark bubble above the design. Nothing at the
 // bottom: the row stays as it is. Placed in the print-area box, over the
