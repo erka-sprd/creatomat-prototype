@@ -87,6 +87,17 @@ export const SWITCH_CONFIRM_MS = 2000
 export const SIMPLIFY_RUN_MS = 4000
 // The tip over the zoom-in button on the session's first stitched preview.
 export const ZOOM_HINT_TEXT = "Preview is done. Zoom in to check the stitch details"
+// TEMPORARY — two alternatives to that tip, to pick one (/zoom-tip-a, /zoom-tip-b).
+// A: a to-do card in the same spot — neutral, not green, with a close-up.
+// B: a magnifier on the design itself, where the eyes already are.
+export type ZoomTipVariant = "task" | "loupe"
+export const ZOOM_TIP_TASK_TITLE = "Check your stitches"
+export const ZOOM_TIP_TASK_BODY = "Embroidery looks different from print. Zoom in before you order."
+export const ZOOM_TIP_LOUPE_TEXT = "Done! Zoom in."
+// How much the close-ups magnify the stitched render.
+export const ZOOM_TIP_MAGNIFY = 3
+// B: one slow round of the magnifier over the design.
+export const ZOOM_TIP_LOUPE_PERIOD_MS = 22000
 // Too complex: the mountain lake, and the boy with the fish (8th in the
 // Graphics panel) — the one to try "Simplify with AI" on (the handoff relies
 // on it being second here) — then the marketplace designs with watercolour

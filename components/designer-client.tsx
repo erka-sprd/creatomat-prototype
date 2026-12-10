@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic"
 
 import DesignerSkeleton from "@/components/designer-skeleton"
+import type { ZoomTipVariant } from "@/lib/designer-constants"
 
 // The Designer is a fully client-side, interactive canvas app (no SEO value,
 // already force-dynamic). Loading it with ssr:false skips server rendering, so
@@ -22,7 +23,9 @@ export default function DesignerClient({
     mergedDesigner = true,
     usStore = false,
     detectedShippingState,
+    zoomTipVariant,
 }: {
+    zoomTipVariant?: ZoomTipVariant
     csMode?: boolean
     dtf?: boolean
     startOnEmbroidery?: boolean
@@ -34,6 +37,7 @@ export default function DesignerClient({
     return (
         <Designer
             usStore={usStore}
+            zoomTipVariant={zoomTipVariant}
             detectedShippingState={detectedShippingState}
             csMode={csMode}
             dtf={dtf}

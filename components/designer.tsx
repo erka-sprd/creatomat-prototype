@@ -62,7 +62,9 @@ import {
   TRASH_OFFSET,
   ZOOM_HINT_TEXT,
   ZOOM_STOPS,
+  type ZoomTipVariant,
 } from "@/lib/designer-constants"
+import { ZoomTipLoupe, ZoomTipTaskDock } from "@/components/zoom-tip-variants"
 import { DesignsPanel } from "@/components/designs-panel/designs-panel"
 import { printAreaCosts, printAreaTotal } from "@/lib/print-area-pricing"
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/shipping"
@@ -429,7 +431,14 @@ export default function Designer({
   mergedDesigner = true,
   usStore = false,
   detectedShippingState,
+  zoomTipVariant,
 }: {
+  /**
+   * TEMPORARY — /zoom-tip-a and /zoom-tip-b: an alternative to the green
+   * "Preview is done" zoom tip (zoom-tip-variants.tsx). Shown on every page
+   * view there, not once per session, so a reload brings it back.
+   */
+  zoomTipVariant?: ZoomTipVariant
   /**
    * The /us storefront: delivery is quoted per US state, like create-omat's
    * "Enter state" (feat/DEV-236082-us-delivery-state). The rail's delivery
@@ -4848,7 +4857,7 @@ export default function Designer({
   useEffect(() => {
     if (!embroideryPreviewVisible || dtf || zoomHintSeenRef.current) return
     try {
-      if (sessionStorage.getItem(ZOOM_HINT_SEEN_KEY)) {
+      if (!zoomTipVariant && sessionStorage.getItem(ZOOM_HINT_SEEN_KEY)) {
         zoomHintSeenRef.current = true
         return
       }
@@ -5916,8 +5925,28 @@ export default function Designer({
     dockedWarning !== null || creatingPreview || simplifying || acceptCheck !== null || printSwitched
   // The zoom tip takes the place once nothing else does, holding the row back
   // until its "Zoom in".
-  const zoomTipShown =
+  const zoomTipOpen =
     zoomHintOpen && effectivePrintTechnique === "embroidery" && !bottomSpotTaken
+  // TEMPORARY — /zoom-tip-b puts its tip on the design, leaving the row be.
+  const zoomTipShown = zoomTipOpen && zoomTipVariant !== "loupe"
+  const zoomTipLoupeShown =
+    zoomTipOpen && zoomTipVariant === "loupe" && embroideryPreviewVisible
+  // The tip's "Zoom in", whichever tip it is.
+  const zoomInFromTip = () => {
+    setZoomHintOpen(false)
+    // A phone zooms by its pinch transform; `zoom` stays 1 there.
+    if (isDlgMobile) zoomMobileToPrintArea()
+    else stepZoomStop(1)
+  }
+  // The stitched render at its size on the canvas, for the variants' close-ups.
+  const stitchCloseUp =
+    zoomTipVariant && designBbox && embroideryRenderedUrl && printAreaPxSize.width > 0
+      ? {
+          src: embroideryRenderedUrl,
+          width: designBbox.w * printAreaPxSize.width,
+          height: designBbox.h * printAreaPxSize.height,
+        }
+      : null
   // On a phone the mobile dock (and the view dots over it) is the bottom row:
   // it makes way for the same messages and loaders, and — having no zoom to
   // leave behind — for Simplify / Fix with AI's review too.
@@ -7828,6 +7857,15 @@ export default function Designer({
                       designBbox, so it lines up — so the light only falls on the
                       design's own pixels, never on the product. Above every
                       element (their z keeps climbing), clicks pass through. */}
+                  {/* TEMPORARY — /zoom-tip-b: the zoom tip as a magnifier on
+                      the design. */}
+                  <ZoomTipLoupe
+                    open={zoomTipLoupeShown}
+                    bbox={designBbox}
+                    closeUp={stitchCloseUp}
+                    zIndex={designMaxZ + 3}
+                    onZoomIn={zoomInFromTip}
+                  />
                   {(embroideryLoading || simplifying) && designBbox && designDataUrl && (
                     <div
                       aria-hidden="true"
@@ -8304,15 +8342,17 @@ export default function Designer({
             )}
             {/* The first stitched preview's zoom tip there too, the row held
                 back until its "Zoom in". */}
-            {mergedDesigner && (
+            {mergedDesigner && zoomTipVariant === "task" && (
+              <ZoomTipTaskDock
+                open={zoomTipShown}
+                closeUp={stitchCloseUp}
+                onZoomIn={zoomInFromTip}
+              />
+            )}
+            {mergedDesigner && !zoomTipVariant && (
               <EmbroideryZoomTipDock
                 text={zoomTipShown ? ZOOM_HINT_TEXT : null}
-                onZoomIn={() => {
-                  setZoomHintOpen(false)
-                  // A phone zooms by its pinch transform; `zoom` stays 1 there.
-                  if (isDlgMobile) zoomMobileToPrintArea()
-                  else stepZoomStop(1)
-                }}
+                onZoomIn={zoomInFromTip}
               />
             )}
 

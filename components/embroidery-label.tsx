@@ -508,7 +508,7 @@ const DOCK_SLIDE_MS = 300
 
 // A dock's presence: mounted from `show` until its exit slide is done,
 // entered (in its spot) a frame after mounting, so the entry slides.
-function useDockPresence(show: boolean) {
+export function useDockPresence(show: boolean) {
   const [mounted, setMounted] = useState(show)
   const [entered, setEntered] = useState(false)
   useEffect(() => {
@@ -540,12 +540,12 @@ const DOCK_SPOT = {
   // 12px higher, 36px up — with room for the loader's glow (2rem past it).
   raised: { bottom: "bottom-9", away: "translate-y-[calc(100%+4.25rem)]" },
 }
-const dockClass = (entered: boolean, spot: keyof typeof DOCK_SPOT = "row") =>
+export const dockClass = (entered: boolean, spot: keyof typeof DOCK_SPOT = "row") =>
   // w-max: as wide as its content up to the cap — centred by left-1/2, it
   // would otherwise be held to half the canvas and wrap early.
   `absolute ${DOCK_SPOT[spot].bottom} left-1/2 z-[5] w-max max-w-[calc(100%-48px)] -translate-x-1/2 transition-transform duration-300 ease-out motion-reduce:transition-none ` +
   (entered ? "translate-y-0" : `pointer-events-none ${DOCK_SPOT[spot].away}`)
-const dockDelay = (entered: boolean) => (entered ? `${SWAP_DELAY_MS}ms` : "0ms")
+export const dockDelay = (entered: boolean) => (entered ? `${SWAP_DELAY_MS}ms` : "0ms")
 
 // "Creating preview" in the bottom row's spot (desktop, merged designer),
 // swapping with it like the warnings do.
