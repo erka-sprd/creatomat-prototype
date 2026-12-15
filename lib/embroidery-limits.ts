@@ -18,6 +18,7 @@ const HOOP_FRAME_FRACTION_BY_GARMENT: Partial<Record<Garment, number | null>> = 
     tank: 1 / 5,
     polo: 1 / 5,
     hoodie: 1 / 2, // incl. sweatshirts and zips — deriveGarment groups them
+    jacket: 1 / 2,
     bag: 1 / 2,
     cap: null, // caps and hats
 }

@@ -62,6 +62,10 @@ export type Garment =
     | "sticker"
     | "poster"
     | "pillow"
+    | "jacket"
+    | "dress"
+    | "apron"
+    | "toy"
     | "other"
 
 type Gender = "men" | "women" | "kids" | "unisex" | "none"
@@ -77,16 +81,21 @@ type Facets = {
 
 export function deriveGarment(name: string): Garment {
     const n = name.toLowerCase()
+    // Before the garments: "Plush Toy Lion with T-Shirt", "T-Shirt Dress".
+    if (/plush|minifeet|puzzle/.test(n)) return "toy"
+    if (/apron/.test(n)) return "apron"
+    if (/dress\b/.test(n)) return "dress"
+    if (/jacket|vest\b/.test(n)) return "jacket"
     if (/bodysuit/.test(n)) return "bodysuit"
     if (/shorts|sweatpants|jogger|jogging|trousers|leggings/.test(n)) return "pants"
     if (/polo/.test(n)) return "polo"
     if (/hoodie|sweatshirt|sweater|zip/.test(n)) return "hoodie"
-    if (/tank|top\b/.test(n)) return "tank"
+    if (/tank|\btop\b/.test(n)) return "tank"
     if (/longsleeve|long sleeve|long-sleeve/.test(n)) return "longsleeve"
     if (/t-shirt|tee\b|shirt/.test(n)) return "tshirt"
     if (/cap|hat|beanie/.test(n)) return "cap"
     if (/sock/.test(n)) return "socks"
-    if (/bag|backpack|tote/.test(n)) return "bag"
+    if (/bag|backpack|tote|gymsac/.test(n)) return "bag"
     if (/mug|bottle|cup/.test(n)) return "mug"
     if (/sticker/.test(n)) return "sticker"
     if (/poster|print\b/.test(n)) return "poster"
@@ -259,7 +268,11 @@ const TREE_DEF: TreeDef[] = [
                         label: "Trousers & Shorts",
                         match: f => f.garment === "pants" && forMen(f),
                     },
-                    { id: "men-jackets", label: "Jackets & Vests" },
+                    {
+                        id: "men-jackets",
+                        label: "Jackets & Vests",
+                        match: f => f.garment === "jacket" && forMen(f),
+                    },
                 ],
             },
             {
@@ -296,7 +309,16 @@ const TREE_DEF: TreeDef[] = [
                         label: "Trousers & Shorts",
                         match: f => f.garment === "pants" && forWomen(f),
                     },
-                    { id: "women-dresses", label: "Dresses & Skirts" },
+                    {
+                        id: "women-jackets",
+                        label: "Jackets & Vests",
+                        match: f => f.garment === "jacket" && forWomen(f),
+                    },
+                    {
+                        id: "women-dresses",
+                        label: "Dresses & Skirts",
+                        match: f => f.garment === "dress",
+                    },
                 ],
             },
             {
@@ -344,8 +366,10 @@ const TREE_DEF: TreeDef[] = [
             { id: "acc-caps", label: "Caps & Hats", match: f => f.garment === "cap" },
             { id: "acc-bags", label: "Bags & Backpacks", match: f => f.garment === "bag" },
             { id: "acc-socks", label: "Socks", match: f => f.garment === "socks" },
-            { id: "acc-aprons", label: "Aprons" },
+            { id: "acc-aprons", label: "Aprons", match: f => f.garment === "apron" },
+            { id: "acc-toys", label: "Toys & Games", match: f => f.garment === "toy" },
             { id: "acc-phone", label: "Phone Cases" },
+            { id: "acc-more", label: "More accessories", match: f => f.garment === "other" },
         ],
     },
     {
