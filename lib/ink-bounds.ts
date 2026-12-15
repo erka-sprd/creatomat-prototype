@@ -82,12 +82,29 @@ export type TextInkInput = {
 
 let measureCtx: CanvasRenderingContext2D | null = null
 
+// Where a line's baseline sits below its top, as the DOM lays a text out at
+// line-height 1 (leading-none): the font's ascent + descent box centred in the
+// line. Canvas text drawn at that baseline (textBaseline "alphabetic") lands
+// on the DOM glyphs — "top" put tall-ascent fonts (scripts) visibly higher.
+// Uses the context's current font.
+export function lineBaseline(ctx: CanvasRenderingContext2D, fontSize: number): number {
+    const previous = ctx.textBaseline
+    ctx.textBaseline = "alphabetic"
+    const m = ctx.measureText("")
+    ctx.textBaseline = previous
+    const ascent = m.fontBoundingBoxAscent
+    const descent = m.fontBoundingBoxDescent
+    if (!Number.isFinite(ascent) || !Number.isFinite(descent)) return fontSize * 0.8
+    return (fontSize - (ascent + descent)) / 2 + ascent
+}
+
 export function textInkPx(t: TextInkInput): (InkRect & { blockW: number; blockH: number }) | null {
     measureCtx ??= document.createElement("canvas").getContext("2d")
     const ctx = measureCtx
     if (!ctx || t.fontSize <= 0) return null
     ctx.font = `${t.italic ? "italic " : ""}${t.bold ? 700 : 400} ${t.fontSize}px "${t.fontFamily}"`
-    ctx.textBaseline = "top"
+    const baseline = lineBaseline(ctx, t.fontSize)
+    ctx.textBaseline = "alphabetic"
     const lines = t.content.split("\n")
     const metrics = lines.map(l => ctx.measureText(l))
     const blockW = Math.max(0, ...metrics.map(m => m.width))
@@ -100,11 +117,14 @@ export function textInkPx(t: TextInkInput): (InkRect & { blockW: number; blockH:
         if (!lines[i].trim()) return
         const dx =
             align === "center" ? (blockW - m.width) / 2 : align === "right" ? blockW - m.width : 0
-        const y = i * t.fontSize
+        const lineTop = i * t.fontSize
+        const y = lineTop + baseline
         l = Math.min(l, dx - m.actualBoundingBoxLeft)
         r = Math.max(r, dx + m.actualBoundingBoxRight)
         top = Math.min(top, y - m.actualBoundingBoxAscent)
-        const underlineBottom = t.underline ? y + t.fontSize * 0.92 + Math.max(1, t.fontSize / 16) : -Infinity
+        const underlineBottom = t.underline
+            ? lineTop + t.fontSize * 0.92 + Math.max(1, t.fontSize / 16)
+            : -Infinity
         b = Math.max(b, y + m.actualBoundingBoxDescent, underlineBottom)
     })
     if (!Number.isFinite(l)) return null

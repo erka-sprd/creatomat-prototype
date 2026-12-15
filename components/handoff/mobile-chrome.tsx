@@ -5,8 +5,8 @@
  * header, view dots and dock — the dock showing "Done" while a design is
  * selected, and making way, as the bottom row does on desktop, while a
  * message or loader takes its place (designer.tsx's mobileDockHidden) — the
- * Solutions in a bottom drawer (MobileDrawer's look) with the two cards side
- * by side, and a fingertip where desktop draws the cursor.
+ * Solutions in a bottom drawer (MobileDrawer's look) with the two solutions
+ * stacked as rows, and a fingertip where desktop draws the cursor.
  *
  * Rendered inside the phone screen, which is the dock's containing block (its
  * position is fixed, as on a phone). Only ever shown below 1080px — the

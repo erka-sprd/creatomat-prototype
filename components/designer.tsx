@@ -172,7 +172,13 @@ import HelpMenu from "@/components/help-menu"
 import ProductsIcon from "@/components/products-icon"
 import ShareButton from "@/components/share-button"
 import { DtfPatchPreview, type DtfPatchPad } from "@/components/dtf-patch-preview"
-import { graphicInkFractions, rotatedBounds, textInkPx, type InkRect } from "@/lib/ink-bounds"
+import {
+  graphicInkFractions,
+  lineBaseline,
+  rotatedBounds,
+  textInkPx,
+  type InkRect,
+} from "@/lib/ink-bounds"
 import DockHoverIcon from "@/components/ui/lottie/DockHoverIcon"
 import aiImageAnim from "@/components/ui/lottie/ai-image.json"
 import graphicsAnim from "@/components/ui/lottie/graphics.json"
@@ -4067,19 +4073,16 @@ export default function Designer({
   const selectionLockedRef = useRef(false)
   const designMinX = designEls.length ? Math.min(...designEls.map(e => e.x)) : 0
   const designMinY = designEls.length ? Math.min(...designEls.map(e => e.y)) : 0
-  // Stacking as a rank, not the raw z: selecting brings an element to the front
-  // (z goes up), which changes nothing visible unless the order between
-  // elements actually changes.
-  const designZs = [...new Set(designEls.map(e => e.z))].sort((a, b) => a - b)
   // The topmost element's z — the loading scan layer sits just above it.
-  const designMaxZ = designZs[designZs.length - 1] ?? 0
-  const zRank = (z: number) => designZs.indexOf(z)
+  const designMaxZ = designEls.length ? Math.max(...designEls.map(e => e.z)) : 0
   const elementSelected = !!selectedTextId || !!selectedGraphicId
+  // What the embroidery check looks at. Stacking order is left out on purpose:
+  // selecting brings an element to the front, and that alone must not run a
+  // new check.
   const embroiderySignature = JSON.stringify({
     t: visibleTextElements.map(t => [
       t.x - designMinX,
       t.y - designMinY,
-      zRank(t.z),
       t.content,
       t.fontSize,
       t.fontFamily,
@@ -4093,7 +4096,6 @@ export default function Designer({
     g: visibleGraphicElements.map(g => [
       g.x - designMinX,
       g.y - designMinY,
-      zRank(g.z),
       g.width,
       g.height,
       g.src,
@@ -5095,7 +5097,7 @@ export default function Designer({
     thinLineShown || sizeBadgeStatus === "too-large" || printTooLargeId !== null
   // A selected design gets no editor bar while a warning is up (any but the
   // green badge) — the warning holds the top of the canvas instead. A
-  // selected text keeps its bar regardless.
+  // selected text keeps its bar, except under "too large".
   // While a resize is held with a size message up — too large, or the green
   // "good size" it snaps to — no editor bar either: it comes once the handle
   // is let go.
@@ -5120,12 +5122,11 @@ export default function Designer({
     !sizeMessageResize &&
     !(isDlgMobile && imagePanel)
   // What the canvas badges stack under while it holds the top spot.
-  // A text keeps its bar, except while it's moved under the size warning, or
-  // resized with a size message up.
+  // A text keeps its bar, except under "Design too large for embroidery" (as
+  // an image loses its own under any warning), or resized with a size
+  // message up.
   const textEditorBarShown =
-    !!selectedText &&
-    !(movingLoneDesign && sizeBadgeStatus === "too-large") &&
-    !sizeMessageResize
+    !!selectedText && sizeBadgeStatus !== "too-large" && !sizeMessageResize
   const editorBarShown = graphicEditorBarShown || textEditorBarShown
   const embroideryBadgeStack = editorBarShown
     ? ("editor-bar" as const)
@@ -5222,9 +5223,22 @@ export default function Designer({
       const scale = RENDER_TARGET / Math.max(baseW, baseH)
       const W = Math.round(baseW * scale)
       const H = Math.round(baseH * scale)
+      // Each text's own face, loaded before it's drawn: fonts.ready alone
+      // resolves while a Google Fonts stylesheet is still on its way (no face
+      // is pending yet), and the canvas then stitched the text in a fallback
+      // serif — kept, since the render is cached by its signature.
+      await Promise.all(
+        texts.map(async t => {
+          await loadFont(t.fontFamily)
+          await document.fonts.load(
+            `${t.italic ? "italic " : ""}${t.bold ? 700 : 400} 16px "${t.fontFamily}"`
+          )
+        })
+      ).catch(() => {})
       try {
         await document.fonts.ready
       } catch {}
+      if (cancelled) return
       const canvas = document.createElement("canvas")
       canvas.width = W
       canvas.height = H
@@ -5241,9 +5255,12 @@ export default function Designer({
         if (item.kind === "text") {
           const t = item.el
           ctx.fillStyle = t.color
-          ctx.textBaseline = "top"
           const fontSize = t.fontSize * scale
           ctx.font = `${t.italic ? "italic " : ""}${t.bold ? 700 : 400} ${fontSize}px "${t.fontFamily}"`
+          // On the DOM text's baseline (lineBaseline), so the stitched render
+          // and the shine's mask sit exactly on the letters.
+          const baseline = lineBaseline(ctx, fontSize)
+          ctx.textBaseline = "alphabetic"
           const x = Math.round((t.x / 100) * W)
           let y = (t.y / 100) * H
           // Align each line within the block's widest line, matching the DOM box
@@ -5269,10 +5286,9 @@ export default function Designer({
                   ? blockWidth - lineWidths[i]
                   : 0
             const lx = Math.round(x + dx)
-            const ly = Math.round(y)
-            ctx.fillText(line, lx, ly)
+            ctx.fillText(line, lx, Math.round(y + baseline))
             if (t.underline && lineWidths[i] > 0) {
-              const uy = Math.round(ly + fontSize * 0.92)
+              const uy = Math.round(y + fontSize * 0.92)
               ctx.fillRect(lx, uy, Math.round(lineWidths[i]), Math.max(1, Math.round(fontSize / 16)))
             }
             y += fontSize
@@ -5396,9 +5412,10 @@ export default function Designer({
             }
             const t = item.el
             hctx.fillStyle = t.color
-            hctx.textBaseline = "top"
             const fs = t.fontSize * scaleHi
             hctx.font = `${t.italic ? "italic " : ""}${t.bold ? 700 : 400} ${fs}px "${t.fontFamily}"`
+            const baseline = lineBaseline(hctx, fs)
+            hctx.textBaseline = "alphabetic"
             const x = Math.round((t.x / 100) * WF)
             let y = (t.y / 100) * HF
             const lines = t.content.split("\n")
@@ -5422,10 +5439,9 @@ export default function Designer({
                     ? blockWidth - lineWidths[i]
                     : 0
               const lx = Math.round(x + dx)
-              const ly = Math.round(y)
-              hctx.fillText(line, lx, ly)
+              hctx.fillText(line, lx, Math.round(y + baseline))
               if (t.underline && lineWidths[i] > 0) {
-                const uy = Math.round(ly + fs * 0.92)
+                const uy = Math.round(y + fs * 0.92)
                 hctx.fillRect(lx, uy, Math.round(lineWidths[i]), Math.max(1, Math.round(fs / 16)))
               }
               y += fs
@@ -7686,9 +7702,12 @@ export default function Designer({
                             ...selectionToneStyle,
                           }}
                         >
+                          {/* --selection-tone doesn't inherit (globals.css):
+                              set on the ring itself, or it stayed blue under
+                              a warning while desktop's turned orange. */}
                           <div
                             className="absolute inset-0"
-                            style={{ boxShadow: selectionFrameShadow }}
+                            style={{ ...selectionToneStyle, boxShadow: selectionFrameShadow }}
                           />
                           {resizeHandleCorners(el.id).map(corner => {
                             const pos =

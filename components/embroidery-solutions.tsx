@@ -53,7 +53,8 @@ export function EmbroiderySolutions({
   onSwitchToPrint: () => void
   /**
    * In the phone's bottom drawer (MobileDrawer), which has its own title and
-   * close: no header here, and the two cards stay side by side, compact.
+   * close: no header here, and the two solutions stacked as rows — picture
+   * on the left, title, text and button beside it.
    */
   inDrawer?: boolean
   /** Tighter cards, the header kept — where height is short (the handoff's frame). */
@@ -76,10 +77,11 @@ export function EmbroiderySolutions({
       )}
       <div
         className={
-          inDrawer ? "grid grid-cols-2 gap-2" : compact ? "grid grid-cols-2 gap-3" : "grid grid-cols-2 gap-4 max-sm:grid-cols-1"
+          inDrawer ? "flex flex-col gap-2" : compact ? "grid grid-cols-2 gap-3" : "grid grid-cols-2 gap-4 max-sm:grid-cols-1"
         }
       >
         <SolutionCard
+          row={inDrawer}
           compact={compact}
           title={AI_CARD[issue].title}
           text={AI_CARD[issue].text}
@@ -90,6 +92,7 @@ export function EmbroiderySolutions({
           </KitButton>
         </SolutionCard>
         <SolutionCard
+          row={inDrawer}
           compact={compact}
           title="Print it instead"
           text="Digital print keeps every detail."
@@ -112,15 +115,30 @@ function SolutionCard({
   visual,
   children,
   compact = false,
+  row = false,
 }: {
   title: string
   text: string
-  /** Half a phone's width: tighter padding and type. */
+  /** Tighter padding and type. */
   compact?: boolean
-  /** Above the title. */
+  /** A row (the phone's drawer): the visual on the left, the rest beside it, left-aligned. */
+  row?: boolean
+  /** Above the title — or left of it, in a row. */
   visual?: ReactNode
   children?: ReactNode
 }) {
+  if (row) {
+    return (
+      <div className="flex items-center gap-3 rounded-xl bg-neutral-100 p-3 text-left">
+        {visual && <div className="w-32 shrink-0">{visual}</div>}
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+          <h3 className="text-sm font-bold text-black">{title}</h3>
+          <p className="text-xs leading-snug text-neutral-700">{text}</p>
+          {children && <div className="pt-2">{children}</div>}
+        </div>
+      </div>
+    )
+  }
   return (
     // Centred throughout: visual, title, text and button.
     <div

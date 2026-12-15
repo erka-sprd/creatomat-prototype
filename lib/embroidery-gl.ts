@@ -38,10 +38,11 @@ export type EmbroideryGlOptions = {
   levels?: number
 }
 
-// Tuned by eye over the whole Graphics panel: a coarse, clearly visible
-// thread, a wide satin border, a little sheen and a moderate relief.
+// Tuned by eye over the whole Graphics panel: a fine thread (2026-12-15: was
+// 7.1, too coarse), a wide satin border, a little sheen and a moderate relief.
+// Stitch length is in pitches, so a finer thread also shortens the stitches.
 export const EMBROIDERY_GL_DEFAULTS: Required<EmbroideryGlOptions> = {
-  pitch: 7.1,
+  pitch: 4.5,
   border: 12.5,
   sheen: 0.25,
   relief: 0.45,
