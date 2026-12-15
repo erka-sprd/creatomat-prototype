@@ -10,6 +10,16 @@ export const EMBROIDERY_MIN_LOADER_MS = 3500
 // Upper bound for every zoom path — slider, +/- stops, wheel, mobile pinch.
 // 1 = fit-to-canvas.
 export const MAX_ZOOM = 15
+// Desktop wheel / trackpad pinch: how long the wheel must be quiet before the
+// zoom shown as a transform is committed to the real (sharp) layout.
+export const ZOOM_COMMIT_DELAY_MS = 150
+// Desktop canvas on a short screen (max-height 900px): at 1× it keeps this
+// much clear at the bottom, for the view switcher's label (designer.tsx's
+// dlg:[@media(max-height:900px)]:bottom-[50px] — keep the two in step).
+export const CANVAS_SHORT_SCREEN_INSET_PX = 50
+export const CANVAS_SHORT_SCREEN_QUERY = "(min-width: 1080px) and (max-height: 900px)"
+// A pinch reaching 1× eases to the inset size over this long, mid-gesture.
+export const ZOOM_INSET_EASE_MS = 300
 // The +/- stops: create-omat's 0/10/50/100 % of the range (1× → 2.4× → 8× → 15×).
 export const ZOOM_STOPS = [0, 10, 50, 100].map(percent => 1 + (percent / 100) * (MAX_ZOOM - 1))
 

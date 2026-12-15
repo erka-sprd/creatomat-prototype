@@ -51,6 +51,10 @@ import {
   LIGHT_PRODUCT_IMAGE_SHADOW,
   lightProductImageShadow,
   MAX_ZOOM,
+  CANVAS_SHORT_SCREEN_INSET_PX,
+  CANVAS_SHORT_SCREEN_QUERY,
+  ZOOM_COMMIT_DELAY_MS,
+  ZOOM_INSET_EASE_MS,
   PRINT_TOO_LARGE_TOLERANCE,
   RECOVERED_GOOD_SIZE_MS,
   SELECTION_FRAME_TRANSITION,
@@ -518,6 +522,9 @@ export default function Designer({
   // Animate the zoom only for the +/- buttons (a discrete step). Continuous
   // gestures (pinch, slider drag) keep it off so they don't feel laggy.
   const [zoomAnimate, setZoomAnimate] = useState(false)
+  // True while a desktop wheel / trackpad pinch is in flight (see onWheel):
+  // the canvas drops its zoom-1 bottom inset at once, not when the zoom lands.
+  const [zoomGesture, setZoomGesture] = useState(false)
   const canvasScrollRef = useRef<HTMLDivElement>(null)
   // Live mirror of zoom so the +/- easing can read the current value.
   const zoomRef = useRef(zoom)
@@ -589,38 +596,139 @@ export default function Designer({
   useEffect(() => {
     const el = canvasScrollRef.current
     if (!el) return
+    // While the gesture runs, the zoom is only a transform on the product
+    // wrapper — no React render, no re-layout of the product and its designs —
+    // laid exactly where the real layout will put it. When the wheel goes
+    // quiet, the real zoom is committed and the transform dropped in the same
+    // frame, so the canvas turns sharp without moving.
+    let live: { zoom: number; anchor: NonNullable<typeof pinchAnchorRef.current> } | null = null
+    let raf: number | null = null
+    let commitTimer: number | null = null
+    let savedTransition = ""
+    // Whether the transform currently aims at the 1× inset layout, and when
+    // that last flipped (the ease between the two must finish before commit).
+    let aimsAtInset = false
+    let insetFlippedAt = 0
+    const wrapper = () => el.firstElementChild as HTMLElement | null
+
+    const applyLiveTransform = () => {
+      raf = null
+      const w = wrapper()
+      if (!live || !w) return
+      // Back at 1× on a short screen, the bottom inset returns once the zoom
+      // lands — so aim at that smaller layout now, while the pinch is still
+      // on, eased, rather than shrinking after the user has let go.
+      const inset =
+        live.zoom === 1 && window.matchMedia(CANVAS_SHORT_SCREEN_QUERY).matches
+          ? CANVAS_SHORT_SCREEN_INSET_PX
+          : 0
+      const view = el.clientHeight - inset
+      // The product's height is zoom × (60% of the canvas + 100px).
+      const perZoom = w.offsetHeight / zoomRef.current
+      const s = (live.zoom * (perZoom - 0.6 * inset)) / w.offsetHeight
+      // The layout effect's placement at the new zoom (see the centring
+      // layout effect below): centred while smaller than the canvas, else
+      // scrolled so the cursor's content point stays under the cursor.
+      const place = (size: number, room: number, frac: number, offset: number) =>
+        size <= room ? (room - size) / 2 : -Math.max(0, Math.min(size - room, frac * size - offset))
+      const left = place(w.offsetWidth * s, el.clientWidth, live.anchor.fracX, live.anchor.offsetX)
+      const top = place(w.offsetHeight * s, view, live.anchor.fracY, live.anchor.offsetY)
+      const dx = left - (w.offsetLeft - el.scrollLeft)
+      const dy = top - (w.offsetTop - el.scrollTop)
+      const flipped = (inset > 0) !== aimsAtInset
+      if (flipped) {
+        aimsAtInset = inset > 0
+        insetFlippedAt = performance.now()
+      }
+      const easing = performance.now() - insetFlippedAt < ZOOM_INSET_EASE_MS
+      w.style.transition = easing ? `transform ${ZOOM_INSET_EASE_MS}ms ease-out` : "none"
+      w.style.transformOrigin = "0 0"
+      w.style.transform = `translate(${dx}px, ${dy}px) scale(${s})`
+    }
+
+    const commit = () => {
+      commitTimer = null
+      // Mid-ease to (or from) the 1× inset size: commit once it has landed.
+      const easeLeft = ZOOM_INSET_EASE_MS - (performance.now() - insetFlippedAt)
+      if (easeLeft > 0) {
+        commitTimer = window.setTimeout(commit, easeLeft)
+        return
+      }
+      if (raf !== null) cancelAnimationFrame(raf)
+      raf = null
+      const done = live
+      live = null
+      aimsAtInset = false
+      if (!done) return
+      pinchAnchorRef.current = done.anchor
+      setZoomAnimate(false)
+      // The canvas keeps its transition off through the flush: back at 1×, the
+      // bottom inset returns in one step, matching the transform already shown.
+      // Synchronous, layout effects included (the scroll is set there), so the
+      // transform comes off in the same frame as the new layout lands.
+      flushSync(() => {
+        setZoom(done.zoom)
+        setZoomGesture(false)
+      })
+      const w = wrapper()
+      if (w) {
+        w.style.transition = "none"
+        w.style.transform = ""
+        w.style.transformOrigin = ""
+      }
+      // Apply the new layout before the transitions come back, or the inset
+      // and the transform would ease out instead of landing at once.
+      void el.offsetWidth
+      el.style.transition = ""
+      if (w) w.style.transition = savedTransition
+      pinchAnchorRef.current = null
+    }
+
     const onWheel = (e: WheelEvent) => {
       if (!e.ctrlKey && !e.metaKey) return
       e.preventDefault()
       cancelZoomAnim()
-      // Capture the content point under the cursor so the centering effect can
-      // keep it fixed across the zoom (stable; no group-centre feedback loop).
-      // The fractions are measured against the product wrapper itself (not
-      // scrollWidth): while the content is narrower than the container it is
-      // auto-margin centred, and container-based fractions would shift the
-      // product sideways the moment it starts overflowing.
-      const rect = el.getBoundingClientRect()
-      const content = el.firstElementChild?.getBoundingClientRect()
-      const offsetX = e.clientX - rect.left
-      const offsetY = e.clientY - rect.top
-      pinchAnchorRef.current = {
-        fracX: content && content.width ? (e.clientX - content.left) / content.width : 0.5,
-        fracY: content && content.height ? (e.clientY - content.top) / content.height : 0.5,
-        offsetX,
-        offsetY,
+      const w = wrapper()
+      if (!w) return
+      if (!live) {
+        // Capture the content point under the cursor, once per gesture, so
+        // both the transform and the committed layout keep it fixed (stable;
+        // no group-centre feedback loop). The fractions are measured against
+        // the product wrapper itself (not scrollWidth): while the content is
+        // narrower than the container it is auto-margin centred, and
+        // container-based fractions would shift the product sideways the
+        // moment it starts overflowing.
+        const rect = el.getBoundingClientRect()
+        const content = w.getBoundingClientRect()
+        live = {
+          zoom: zoomRef.current,
+          anchor: {
+            fracX: content.width ? (e.clientX - content.left) / content.width : 0.5,
+            fracY: content.height ? (e.clientY - content.top) / content.height : 0.5,
+            offsetX: e.clientX - rect.left,
+            offsetY: e.clientY - rect.top,
+          },
+        }
+        savedTransition = w.style.transition
+        w.style.transition = "none"
+        // The zoom-1 bottom inset goes now, in one step (no eased bottom), so
+        // the scaled product isn't cut off at the bottom until the zoom lands.
+        el.style.transition = "none"
+        flushSync(() => setZoomGesture(true))
       }
-      if (pinchEndTimerRef.current) window.clearTimeout(pinchEndTimerRef.current)
-      pinchEndTimerRef.current = window.setTimeout(() => {
-        pinchAnchorRef.current = null
-      }, 200)
-      setZoomAnimate(false)
-      setZoom(z => {
-        const next = z * Math.exp(-e.deltaY * 0.01)
-        return Math.min(MAX_ZOOM, Math.max(1, Math.round(next * 100) / 100))
-      })
+      const next = live.zoom * Math.exp(-e.deltaY * 0.01)
+      live.zoom = Math.min(MAX_ZOOM, Math.max(1, Math.round(next * 100) / 100))
+      // At most one transform per frame, however fast the wheel fires.
+      if (raf === null) raf = requestAnimationFrame(applyLiveTransform)
+      if (commitTimer !== null) window.clearTimeout(commitTimer)
+      commitTimer = window.setTimeout(commit, ZOOM_COMMIT_DELAY_MS)
     }
     el.addEventListener("wheel", onWheel, { passive: false })
-    return () => el.removeEventListener("wheel", onWheel)
+    return () => {
+      el.removeEventListener("wheel", onWheel)
+      if (raf !== null) cancelAnimationFrame(raf)
+      if (commitTimer !== null) window.clearTimeout(commitTimer)
+    }
   }, [])
   // isDlgMobile mirrors the dlg CSS breakpoint for the few places open-state
   // logic must differ (declared up here so the effects below can depend on it).
@@ -6851,7 +6959,7 @@ export default function Designer({
               // max-dlg:[container-type:size]: the canvas below sizes its
               // width off this box's height (cqh) on a phone.
               className={`canvas-scroll absolute inset-0 z-0 flex touch-none overflow-auto overscroll-contain max-dlg:overflow-hidden max-dlg:pt-[60px] max-dlg:pb-[150px] max-dlg:[container-type:size] dlg:transition-[bottom] dlg:duration-300 dlg:ease-out ${
-                zoom === 1 ? "dlg:[@media(max-height:900px)]:bottom-[50px]" : ""
+                zoom === 1 && !zoomGesture ? "dlg:[@media(max-height:900px)]:bottom-[50px]" : ""
               }`}
               onDoubleClick={handleCanvasDoubleClick}
               onClick={e => {
