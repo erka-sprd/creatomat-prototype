@@ -15,6 +15,8 @@ export type FontCategory =
 export type FontDef = {
   family: string
   category: FontCategory
+  /** A self-hosted face (public/fonts/…) instead of a Google Fonts family. */
+  src?: string
 }
 
 export const FONTS: FontDef[] = [
@@ -73,6 +75,39 @@ export const FONTS: FontDef[] = [
   { family: "Sacramento", category: "handwriting" },
   { family: "Great Vibes", category: "handwriting" },
 ]
+
+// create-omat's EMBROIDERY_FONTS (src/lib/Constants.ts), in its order. The
+// files are copied from the SPRD image server into public/fonts/embroidery:
+// each has a single Regular face.
+const embroideryFont = (family: string, file: string, category: FontCategory): FontDef => ({
+  family,
+  category,
+  src: `/fonts/embroidery/${file}.woff`,
+})
+
+export const EMBROIDERY_FONTS: FontDef[] = [
+  embroideryFont("Trout Brush", "trout-brush", "handwriting"),
+  embroideryFont("Typer", "typer", "monospace"),
+  embroideryFont("Block", "block", "display"),
+  embroideryFont("Flipcast", "flipcast", "display"),
+  embroideryFont("Babblepulse", "babblepulse", "display"),
+  embroideryFont("Brookley", "brookley", "handwriting"),
+  embroideryFont("Handchoc", "handchoc", "handwriting"),
+]
+
+// create-omat's EMBROIDERY_DEFAULT_FONT: what a new text arrives in while
+// embroidery is selected.
+export const EMBROIDERY_DEFAULT_FONT = "Flipcast"
+
+export const isEmbroideryFont = (family: string) =>
+  EMBROIDERY_FONTS.some(f => f.family.toLowerCase() === family.trim().toLowerCase())
+
+export const fontSourceOf = (family: string) => EMBROIDERY_FONTS.find(f => f.family === family)?.src
+
+// The font grid's list, as create-omat's FontGrid orders it: in embroidery the
+// embroidery fonts come first, and every other font is still listed after them.
+export const fontsFor = (embroidery: boolean): FontDef[] =>
+  embroidery ? [...EMBROIDERY_FONTS, ...FONTS] : FONTS
 
 /**
  * The range every size control offers — create-omat's MIN_FONT_SIZE and

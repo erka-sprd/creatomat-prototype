@@ -147,6 +147,8 @@ import { ImageColorsPanel } from "@/components/ui/image-colors-panel/ImageColors
 import { currentColors, extractArtworkColors, withRecolor, type Recolor } from "@/lib/image-colors"
 import { recolorKey, renderRecolor } from "@/lib/recolor-render"
 import {
+  EMBROIDERY_TEXT_DARK,
+  EMBROIDERY_TEXT_LIGHT,
   THREAD_PALETTE,
   isThreadColor,
   nearestThreadColor,
@@ -164,7 +166,14 @@ import {
   textBoundaryWidths,
   textCurve,
 } from "@/lib/text-path"
-import { MAX_FONT_SIZE, MIN_FONT_SIZE } from "@/lib/fonts"
+import { EMBROIDERY_DEFAULT_FONT, MAX_FONT_SIZE, MIN_FONT_SIZE } from "@/lib/fonts"
+import {
+  type EmbroideryConflicts,
+  findEmbroideryConflicts,
+  restrictGraphic,
+  restrictText,
+} from "@/lib/embroidery-restrictions"
+import { TechniqueRestrictionsAlert } from "@/components/technique-restrictions-alert"
 import { useFonts, getFontVariants } from "@/hooks/useFonts"
 import LottieLoader from "@/components/ui/lottie/LottieLoader"
 import CustomerServiceMode from "@/components/cs-mode/CustomerServiceMode"
@@ -1387,14 +1396,59 @@ export default function Designer({
   // saved preference, so it returns when they switch back to a textile product.
   const embroiderySupported = !!productData?.embroidery
   const effectivePrintTechnique = embroiderySupported ? printTechnique : "standard"
-  // Embroidery stitches thread colours only. Unlike create-omat, which rewrites
-  // the design's colours on the switch, the proto keeps them: the thread match
-  // is applied only where it's stitched (the flatten feeding the preview
-  // render) and shown in the colour panels, so going back to standard print
-  // brings back the original colours. A colour the user picks while in
-  // embroidery is their choice, and stays. Not the DTF version: it rides on
-  // the embroidery flow but prints in full colour.
+  // Embroidery stitches thread colours only. Switching to it rewrites the
+  // design's colours for good, as create-omat does (requestPrintTechnique
+  // below). The thread match is still applied where it's stitched and shown in
+  // the colour panels, which covers anything that reaches embroidery without
+  // that switch — a product change carrying the design over, say. Not the DTF
+  // version: it rides on the embroidery flow but prints in full colour.
   const threadColorsOnly = effectivePrintTechnique === "embroidery" && !dtf
+  // A new text arrives in the embroidery font and is measured in it, so have
+  // it loaded before the first Add text.
+  useEffect(() => {
+    if (threadColorsOnly) loadFont(EMBROIDERY_DEFAULT_FONT)
+  }, [threadColorsOnly])
+  // create-omat's PrintTechniqueSelector: a switch that would change the
+  // design waits here for the user's Confirm, with what it would change.
+  const [pendingTechnique, setPendingTechnique] = useState<{
+    technique: "standard" | "embroidery"
+    conflicts: EmbroideryConflicts
+  } | null>(null)
+  // Every user switch of technique goes through here. Embroidery checks the
+  // design first (lib/embroidery-restrictions); one it can take as-is — and
+  // any switch to standard print — goes straight through.
+  const requestPrintTechnique = (technique: "standard" | "embroidery") => {
+    if (technique === effectivePrintTechnique) return
+    if (technique === "embroidery" && !dtf) {
+      const conflicts = findEmbroideryConflicts({
+        texts: textElements,
+        graphics: graphicElements,
+        artworkColors,
+      })
+      if (!conflicts.isEmpty) {
+        setPendingTechnique({ technique, conflicts })
+        return
+      }
+    }
+    setPrintTechnique(technique)
+  }
+  // Confirm: switch, and make the design stitchable — one-way.
+  const confirmPendingTechnique = () => {
+    if (!pendingTechnique) return
+    loadFont(EMBROIDERY_DEFAULT_FONT)
+    setTextElements(prev => prev.map(restrictText))
+    setGraphicElements(prev => prev.map(g => restrictGraphic(g, artworkColors[g.src] ?? [])))
+    setPrintTechnique(pendingTechnique.technique)
+    setPendingTechnique(null)
+  }
+  const techniqueAlert = pendingTechnique ? (
+    <TechniqueRestrictionsAlert
+      conflicts={pendingTechnique.conflicts}
+      techniqueName={pendingTechnique.technique === "embroidery" ? "Embroidery" : "Standard print"}
+      onCancel={() => setPendingTechnique(null)}
+      onConfirm={confirmPendingTechnique}
+    />
+  ) : undefined
   // The selected image's colours as the panels show them: in embroidery, as
   // they will be stitched.
   const selectedGraphicShownColors = threadColorsOnly
@@ -1598,6 +1652,8 @@ export default function Designer({
     if (!currentPrintAreaId) return
     const id = uid("text")
     const content = DEFAULT_TEXT_CONTENT
+    // Embroidery: create-omat's useAddText — the embroidery default font.
+    const fontFamily = threadColorsOnly ? EMBROIDERY_DEFAULT_FONT : DEFAULT_FONT_FAMILY
     let fontSize = 32
     let x = 25
     let y = 40
@@ -1613,7 +1669,7 @@ export default function Designer({
         // the hoop frame's edge exactly; the default sizing keeps Inter.
         ctx.font =
           newElementHoopFrame !== null
-            ? `100px "${DEFAULT_FONT_FAMILY}", "Inter", sans-serif`
+            ? `100px "${fontFamily}", "Inter", sans-serif`
             : '100px "Inter", sans-serif'
         const widthAt100 = ctx.measureText(content).width
         if (widthAt100 > 0) {
@@ -1638,7 +1694,7 @@ export default function Designer({
           // beside them instead (hoopFreeSlot), so the group still fits.
           const slot = newElementHoopFrame !== null ? hoopFreeSlot() : null
           const inkOf = (size: number) =>
-            textInkPx({ content, fontFamily: DEFAULT_FONT_FAMILY, fontSize: size })
+            textInkPx({ content, fontFamily, fontSize: size })
           if (newElementHoopFrame !== null) {
             const ink = inkOf(computedFontSize)
             const targetW = slot
@@ -1677,7 +1733,16 @@ export default function Designer({
       }
     }
     const productColor = appearances[activeColorIndex]?.color
-    const color = isDarkProductColor(productColor) ? "#FFFFFF" : "#000000"
+    // Embroidery takes thread black / thread white instead of pure black / white,
+    // as create-omat's useAddText does.
+    const dark = isDarkProductColor(productColor)
+    const color = threadColorsOnly
+      ? dark
+        ? EMBROIDERY_TEXT_LIGHT
+        : EMBROIDERY_TEXT_DARK
+      : dark
+        ? "#FFFFFF"
+        : "#000000"
     setTextElements(prev => [
       ...prev,
       {
@@ -1690,7 +1755,7 @@ export default function Designer({
         color,
         // Stored at zoom-1 scale; rendered as fontSize * zoom.
         fontSize: fontSize / zoom,
-        fontFamily: DEFAULT_FONT_FAMILY,
+        fontFamily,
       },
     ])
     // Defer to next tick so the document click handler (firing in the same
@@ -8290,7 +8355,9 @@ export default function Designer({
                   setFirstAddDone(true)
                 }}
                 printTechnique={printTechnique}
-                onPrintTechnique={setPrintTechnique}
+                onPrintTechnique={requestPrintTechnique}
+                techniqueAlert={techniqueAlert}
+                onTechniqueAlertDismiss={() => setPendingTechnique(null)}
                 embroiderySupported={embroiderySupported}
                 showTechnique={!dtf && !csMode}
                 hidden={bottomSpotTaken}
@@ -8866,6 +8933,7 @@ export default function Designer({
               onClose={() => setFontPanelOpen(false)}
               currentFontFamily={selectedText?.fontFamily ?? DEFAULT_FONT_FAMILY}
               onChange={family => updateSelectedText({ fontFamily: family })}
+              embroidery={threadColorsOnly}
             />
 
             <TextPathPanel
@@ -10750,9 +10818,11 @@ export default function Designer({
           mergedDesigner && !dtf && !csMode ? (
             <TechniqueSwitcher
               value={printTechnique}
-              onChange={setPrintTechnique}
+              onChange={requestPrintTechnique}
               embroiderySupported={embroiderySupported}
               compact
+              alert={techniqueAlert}
+              onAlertDismiss={() => setPendingTechnique(null)}
             />
           ) : undefined
         }

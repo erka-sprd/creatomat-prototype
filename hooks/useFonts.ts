@@ -4,8 +4,25 @@
 // font is never requested twice. Loads Google Fonts via a stylesheet <link>
 // and resolves once document.fonts reports the family available.
 
+import { fontSourceOf } from "@/lib/fonts"
+
 const loadedFonts = new Set<string>()
 const loadingPromises = new Map<string, Promise<string>>()
+
+// The embroidery fonts are files of our own, not Google Fonts: registered as a
+// FontFace so CSS, canvas measuring and document.fonts all see them.
+const loadSelfHostedFont = (family: string, src: string): Promise<string> =>
+  new FontFace(family, `url(${src}) format("woff")`)
+    .load()
+    .then(face => {
+      document.fonts.add(face)
+      loadedFonts.add(family)
+    })
+    .catch(error => console.error("Failed to load font:", family, error))
+    .then(() => {
+      loadingPromises.delete(family)
+      return family
+    })
 
 // Request regular + bold + italic (both weights). Google Fonts silently omits
 // variants a family doesn't have, so this is safe for every font and lets us
@@ -46,6 +63,13 @@ export const useFonts = () => {
     if (typeof document === "undefined") return Promise.resolve(family)
     if (loadedFonts.has(family)) return Promise.resolve(family)
     if (loadingPromises.has(family)) return loadingPromises.get(family)!
+
+    const src = fontSourceOf(family)
+    if (src) {
+      const promise = loadSelfHostedFont(family, src)
+      loadingPromises.set(family, promise)
+      return promise
+    }
 
     const promise = new Promise<string>(resolve => {
       const link = document.createElement("link")

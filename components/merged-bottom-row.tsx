@@ -138,6 +138,8 @@ export function MergedBottomRow({
   techniqueConfirmed = false,
   techniqueMenuOpen = false,
   zoomOnly = false,
+  techniqueAlert,
+  onTechniqueAlertDismiss,
 }: {
   zoom: number
   maxZoom: number
@@ -173,6 +175,9 @@ export function MergedBottomRow({
    * sight.
    */
   zoomOnly?: boolean
+  /** The switch's confirmation, shown in place of the technique menu (TechniqueSwitcher). */
+  techniqueAlert?: ReactNode
+  onTechniqueAlertDismiss?: () => void
 }) {
   // Hidden, the row keeps the look it left with — the zoom alone stays
   // centred as it slides out (Cancel, the warning taking the spot) — and
@@ -250,6 +255,8 @@ export function MergedBottomRow({
             embroiderySupported={embroiderySupported}
             confirmed={techniqueConfirmed}
             pinnedOpen={techniqueMenuOpen}
+            alert={techniqueAlert}
+            onAlertDismiss={onTechniqueAlertDismiss}
           />
         )}
       </div>
@@ -931,10 +938,19 @@ export function TechniqueSwitcher({
   pinnedOpen = false,
   confirmed = false,
   compact = false,
+  alert,
+  onAlertDismiss,
 }: {
   value: "standard" | "embroidery"
   onChange: (technique: "standard" | "embroidery") => void
   embroiderySupported: boolean
+  /**
+   * The switch's confirmation (create-omat's PrintTechniqueRestrictionsAlert),
+   * shown where the menu was: the choice it confirms was just made here. A
+   * click away or Escape cancels it, as Cancel does.
+   */
+  alert?: ReactNode
+  onAlertDismiss?: () => void
   /** Done's height instead of the bottom row's — the phone's dock (MobileDock). */
   compact?: boolean
   /** Holds the menu open — for the handoff, which shows it without a click. */
@@ -943,8 +959,9 @@ export function TechniqueSwitcher({
   confirmed?: boolean
 }) {
   const [openState, setOpenState] = useState(false)
-  const open = pinnedOpen || openState
+  const open = pinnedOpen || openState || !!alert
   const setOpen = (next: boolean) => {
+    if (!next && alert) onAlertDismiss?.()
     if (!pinnedOpen) setOpenState(next)
   }
   const current = embroiderySupported ? value : "standard"
@@ -1012,10 +1029,10 @@ export function TechniqueSwitcher({
           side="top"
           align="start"
           sideOffset={8}
-          className={`z-[100] ${menuClass}`}
+          className={`z-[100] ${alert ? "outline-none" : menuClass}`}
           {...keepSelection}
         >
-          {menuRows()}
+          {alert ?? menuRows()}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

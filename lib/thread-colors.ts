@@ -73,7 +73,12 @@ export const THREAD_PALETTE: readonly string[] = sortByHueWithNeutralsFirst(
     THREAD_COLORS.map(color => color.fill)
 )
 
-export const threadColorName = (hex: string) =>
+// A new text's colour in embroidery (create-omat's useAddText): thread black,
+// or thread white on a dark product.
+export const EMBROIDERY_TEXT_DARK = "#25282A"
+export const EMBROIDERY_TEXT_LIGHT = "#E5E1E6"
+
+export const threadColorName =(hex: string) =>
     THREAD_COLORS.find(color => color.fill === hex.toUpperCase())?.name ?? hex.toUpperCase()
 
 export const isThreadColor = (hex: string) =>

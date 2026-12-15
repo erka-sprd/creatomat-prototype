@@ -24,7 +24,7 @@ import { ShapeStrip } from "@/components/ui/shape-panel/ShapeStrip"
 import { EffectSliders } from "@/components/ui/effects-panel/EffectSliders"
 import { EffectStrip } from "@/components/ui/effects-panel/EffectStrip"
 import { effectById, type AppliedEffect, type EffectDef } from "@/lib/effects"
-import { FONTS, MAX_FONT_SIZE, MIN_FONT_SIZE } from "@/lib/fonts"
+import { MAX_FONT_SIZE, MIN_FONT_SIZE, fontsFor } from "@/lib/fonts"
 import { type ShapeDef } from "@/lib/shapes"
 import { type TextCurveId } from "@/lib/text-path"
 import { ArrowLeft } from "lucide-react"
@@ -389,7 +389,7 @@ export default function MobileEditSheet({
                                strip of 96px-wide tiles. */
                             <div className="no-scrollbar flex w-full items-center overflow-x-auto">
                                 <div className="flex items-center gap-2 pr-4 pl-4">
-                                    {FONTS.map(font => (
+                                    {fontsFor(threads).map(font => (
                                         <FontButton
                                             key={font.family}
                                             font={font}

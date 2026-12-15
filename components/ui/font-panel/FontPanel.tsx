@@ -5,25 +5,34 @@ import { useEffect } from "react"
 import { FontButton } from "./FontButton"
 import { FontGridSkeleton } from "./FontGridSkeleton"
 import { useFonts } from "@/hooks/useFonts"
-import { FONTS } from "@/lib/fonts"
+import { fontsFor } from "@/lib/fonts"
 
 type FontPanelProps = {
   open: boolean
   onClose: () => void
   currentFontFamily: string
   onChange: (family: string) => void
+  /** Embroidery selected: its fonts first, the rest after them. */
+  embroidery?: boolean
 }
 
-export function FontPanel({ open, onClose, currentFontFamily, onChange }: FontPanelProps) {
+export function FontPanel({
+  open,
+  onClose,
+  currentFontFamily,
+  onChange,
+  embroidery = false,
+}: FontPanelProps) {
   const { loadFont } = useFonts()
+  const fonts = fontsFor(embroidery)
 
   // Preload the first 12 like create-omat does in FontGrid.
   useEffect(() => {
     if (!open) return
-    FONTS.slice(0, 12).forEach(f => {
+    fonts.slice(0, 12).forEach(f => {
       loadFont(f.family)
     })
-  }, [open, loadFont])
+  }, [open, embroidery, loadFont])
 
   return (
     <div
@@ -42,10 +51,10 @@ export function FontPanel({ open, onClose, currentFontFamily, onChange }: FontPa
       <div className="flex-1 overflow-y-auto px-6 pb-6">
         <div className="flex flex-col gap-3">
           <div className="no-scrollbar grid w-full grid-cols-2 gap-3 overflow-x-auto">
-            {FONTS.length === 0 ? (
+            {fonts.length === 0 ? (
               <FontGridSkeleton />
             ) : (
-              FONTS.map(font => (
+              fonts.map(font => (
                 <FontButton
                   key={font.family}
                   font={font}
