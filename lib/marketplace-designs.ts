@@ -3,6 +3,7 @@
 // public/img/marketplace. 2026-11-03: 99 designs, ~3 per en_GB hot topic.
 // 2026-12-09: 200 hand-picked production designs mixed in (two after each earlier one).
 // 2026-12-09: 300 more, one per style search first (190 terms), one after each earlier design.
+// 2026-12-15: 400 more, picked at random from production search, one per search term (400 new terms), scattered at random positions.
 
 export type MarketplaceDesign = {
     src: string
@@ -35,10 +36,37 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Rose"],
     },
     {
+        src: "/img/marketplace/185968298.webp",
+        designId: 185968298,
+        name: "be kind",
+        tags: ["Be kind"],
+    },
+    {
         src: "/img/marketplace/321461777.webp",
         designId: 321461777,
         name: "Pumpkin october autumn halloween",
         tags: ["Pumpkin"],
+    },
+    {
+        src: "/img/marketplace/337681215.webp",
+        designId: 337681215,
+        name: "st patricks day",
+        tags: ["St patricks day"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/353115813.webp",
+        designId: 353115813,
+        name: "City Flow",
+        tags: ["City life"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/320220942.webp",
+        designId: 320220942,
+        name: "Entrepreneur Business Entrepreneurship",
+        tags: ["Entrepreneur"],
+        backgroundColor: "#666666",
     },
     {
         src: "/img/marketplace/136313594.webp",
@@ -47,10 +75,28 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Symbol", "Shapes", "Wings"],
     },
     {
+        src: "/img/marketplace/15053462.webp",
+        designId: 15053462,
+        name: "Scooter",
+        tags: ["Vespa"],
+    },
+    {
         src: "/img/marketplace/156530839.webp",
         designId: 156530839,
         name: "Egypt Scarab Symbol",
         tags: ["Egypt", "Symbol"],
+    },
+    {
+        src: "/img/marketplace/336248128.webp",
+        designId: 336248128,
+        name: "Alpaca Alpacas Alpaca",
+        tags: ["Alpaca"],
+    },
+    {
+        src: "/img/marketplace/350276103.webp",
+        designId: 350276103,
+        name: "Salad Tarot",
+        tags: ["Salad"],
     },
     {
         src: "/img/marketplace/136609547.png",
@@ -69,6 +115,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 166568021,
         name: "Camping",
         tags: ["Camping", "Travel"],
+    },
+    {
+        src: "/img/marketplace/317998143.webp",
+        designId: 317998143,
+        name: "Easily distracted by lemur lemur lovers",
+        tags: ["Lemur"],
     },
     {
         src: "/img/marketplace/332488837.webp",
@@ -120,6 +172,18 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Palm tree"],
     },
     {
+        src: "/img/marketplace/336108570.webp",
+        designId: 336108570,
+        name: "German Shepherd PROPERTY OF A GERMAN",
+        tags: ["German shepherd"],
+    },
+    {
+        src: "/img/marketplace/150446866.webp",
+        designId: 150446866,
+        name: "Bookworm - bookworm",
+        tags: ["Bookworm"],
+    },
+    {
         src: "/img/marketplace/333329054.webp",
         designId: 333329054,
         name: "Folk Art Woman",
@@ -130,6 +194,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 2552609,
         name: "Heart 1",
         tags: ["Heart"],
+    },
+    {
+        src: "/img/marketplace/340655631.webp",
+        designId: 340655631,
+        name: "Hanukkah",
+        tags: ["Hanukkah"],
     },
     {
         src: "/img/marketplace/137798947.webp",
@@ -144,11 +214,29 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Frog"],
     },
     {
+        src: "/img/marketplace/334829718.webp",
+        designId: 334829718,
+        name: "Librarian",
+        tags: ["Librarian"],
+    },
+    {
         src: "/img/marketplace/16936970.webp",
         designId: 16936970,
         name: "No ProbLlama Funny Llama",
         tags: ["Llama"],
         backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/359246433.webp",
+        designId: 359246433,
+        name: "Speech Bubbles Europe Connection",
+        tags: ["Infographic"],
+    },
+    {
+        src: "/img/marketplace/308008241.webp",
+        designId: 308008241,
+        name: "Lisbon 2022",
+        tags: ["Lisbon"],
     },
     {
         src: "/img/marketplace/197171364.webp",
@@ -157,10 +245,22 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Sunflower"],
     },
     {
+        src: "/img/marketplace/343042323.webp",
+        designId: 343042323,
+        name: "K-Pop Korean Pop Music South Korea Kpop Lightstick",
+        tags: ["K-pop"],
+    },
+    {
         src: "/img/marketplace/146852013.webp",
         designId: 146852013,
         name: "Tree leaf gift idea",
         tags: ["Leaf"],
+    },
+    {
+        src: "/img/marketplace/118203868.webp",
+        designId: 118203868,
+        name: "scuba diving",
+        tags: ["Scuba diving"],
     },
     {
         src: "/img/marketplace/16647131.png",
@@ -175,16 +275,35 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Bonsai", "Circle"],
     },
     {
+        src: "/img/marketplace/16168549.webp",
+        designId: 16168549,
+        name: "Rat",
+        tags: ["Rat"],
+    },
+    {
         src: "/img/marketplace/142085145.webp",
         designId: 142085145,
         name: "Psychobilly hotrod",
         tags: ["Car"],
     },
     {
+        src: "/img/marketplace/359954330.webp",
+        designId: 359954330,
+        name: "Cancer Zodiac Terracotta Botanical Astrology boho",
+        tags: ["Cancer zodiac"],
+    },
+    {
         src: "/img/marketplace/192950439.webp",
         designId: 192950439,
         name: "Pottery",
         tags: ["Pottery"],
+    },
+    {
+        src: "/img/marketplace/162884978.webp",
+        designId: 162884978,
+        name: "Milkshake",
+        tags: ["Milkshake"],
+        backgroundColor: "#666666",
     },
     {
         src: "/img/marketplace/190500573.webp",
@@ -235,6 +354,13 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Goat"],
     },
     {
+        src: "/img/marketplace/153693459.webp",
+        designId: 153693459,
+        name: "photograph",
+        tags: ["Photographer"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/272714.png",
         designId: 272714,
         name: "helmet",
@@ -253,10 +379,40 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Hot on Socials"],
     },
     {
+        src: "/img/marketplace/330404553.webp",
+        designId: 330404553,
+        name: "Mole with sunglasses Love Cute Moles",
+        tags: ["Mole"],
+    },
+    {
+        src: "/img/marketplace/315639912.webp",
+        designId: 315639912,
+        name: "Mardi Gras Parade Festival New Orleans",
+        tags: ["Mardi gras"],
+    },
+    {
+        src: "/img/marketplace/311528562.webp",
+        designId: 311528562,
+        name: "Dog mom",
+        tags: ["Dog mom"],
+    },
+    {
         src: "/img/marketplace/337702328.webp",
         designId: 337702328,
         name: "Red Scorpio",
         tags: ["Scorpion"],
+    },
+    {
+        src: "/img/marketplace/321801593.webp",
+        designId: 321801593,
+        name: "Mom Mom Mom Mode To Dance Mom",
+        tags: ["Mom"],
+    },
+    {
+        src: "/img/marketplace/186467525.webp",
+        designId: 186467525,
+        name: "Aquarius",
+        tags: ["Aquarius"],
     },
     {
         src: "/img/marketplace/326447511.webp",
@@ -277,10 +433,22 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Football"],
     },
     {
+        src: "/img/marketplace/186380188.webp",
+        designId: 186380188,
+        name: "candles",
+        tags: ["Candle"],
+    },
+    {
         src: "/img/marketplace/183607618.webp",
         designId: 183607618,
         name: "Delfin Dolphin",
         tags: ["Dolphin"],
+    },
+    {
+        src: "/img/marketplace/188634327.webp",
+        designId: 188634327,
+        name: "Butterfly Cherry Blossom",
+        tags: ["Cherry blossom"],
     },
     {
         src: "/img/marketplace/342009087.webp",
@@ -295,10 +463,22 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Lavender"],
     },
     {
+        src: "/img/marketplace/313402902.webp",
+        designId: 313402902,
+        name: "Father's Day dad dad dad dad dad dad dad",
+        tags: ["Dad"],
+    },
+    {
         src: "/img/marketplace/137180303.webp",
         designId: 137180303,
         name: "Nautical star",
         tags: ["Symbol", "Star"],
+    },
+    {
+        src: "/img/marketplace/338566918.webp",
+        designId: 338566918,
+        name: "Virgo Virgo Virgo",
+        tags: ["Virgo"],
     },
     {
         src: "/img/marketplace/312871603.webp",
@@ -337,16 +517,48 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Eye"],
     },
     {
+        src: "/img/marketplace/327656314.webp",
+        designId: 327656314,
+        name: "Tomatoes in Space Tomato",
+        tags: ["Tomato"],
+    },
+    {
+        src: "/img/marketplace/311359282.webp",
+        designId: 311359282,
+        name: "mumbai city love",
+        tags: ["Mumbai"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/153557405.webp",
+        designId: 153557405,
+        name: "Gift Package Birthday Present",
+        tags: ["Gift"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/339783883.webp",
         designId: 339783883,
         name: "Letter to infinity",
         tags: ["Infinity"],
     },
     {
+        src: "/img/marketplace/359060502.webp",
+        designId: 359060502,
+        name: "Vulture Sayings Vulture Funny Vulture Gift",
+        tags: ["Vulture"],
+    },
+    {
         src: "/img/marketplace/584243.png",
         designId: 584243,
         name: "Palms and Car",
         tags: ["Car"],
+    },
+    {
+        src: "/img/marketplace/334704817.webp",
+        designId: 334704817,
+        name: "Japanese Temple of Dreams",
+        tags: ["Temple"],
     },
     {
         src: "/img/marketplace/313544676.webp",
@@ -380,6 +592,13 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Beach"],
     },
     {
+        src: "/img/marketplace/332873791.webp",
+        designId: 332873791,
+        name: "ostrich",
+        tags: ["Ostrich"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/135816734.png",
         designId: 135816734,
         name: "racing car",
@@ -390,6 +609,18 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 189149083,
         name: "IN LADYBUG",
         tags: ["Ladybug"],
+    },
+    {
+        src: "/img/marketplace/341570014.webp",
+        designId: 341570014,
+        name: "Mexico",
+        tags: ["Mexico"],
+    },
+    {
+        src: "/img/marketplace/135923451.webp",
+        designId: 135923451,
+        name: "police car",
+        tags: ["Police"],
     },
     {
         src: "/img/marketplace/339106607.webp",
@@ -417,6 +648,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Hippie"],
     },
     {
+        src: "/img/marketplace/313794644.webp",
+        designId: 313794644,
+        name: "Nail polish",
+        tags: ["Nail polish"],
+    },
+    {
         src: "/img/marketplace/16641979.png",
         designId: 16641979,
         name: "Vintage Sythesizer",
@@ -441,16 +678,36 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["London"],
     },
     {
+        src: "/img/marketplace/153061175.webp",
+        designId: 153061175,
+        name: "Goblin drawing",
+        tags: ["Goblin"],
+    },
+    {
         src: "/img/marketplace/135838721.webp",
         designId: 135838721,
         name: "Waves Sunset",
         tags: ["Symbol"],
     },
     {
+        src: "/img/marketplace/343378973.webp",
+        designId: 343378973,
+        name: "Mail Carrier Proud To Be A Mail Carrier",
+        tags: ["Mail carrier"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/179476528.webp",
         designId: 179476528,
         name: "Compass Paint Splash",
         tags: ["Paint splash"],
+    },
+    {
+        src: "/img/marketplace/339731868.webp",
+        designId: 339731868,
+        name: "Border Collie Gifts",
+        tags: ["Border collie"],
+        backgroundColor: "#666666",
     },
     {
         src: "/img/marketplace/1351163.png",
@@ -469,6 +726,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 143360715,
         name: "Flaming cat tattoo",
         tags: ["Fire"],
+    },
+    {
+        src: "/img/marketplace/16174076.webp",
+        designId: 16174076,
+        name: "Kiwi",
+        tags: ["Kiwi"],
     },
     {
         src: "/img/marketplace/326160311.webp",
@@ -495,6 +758,18 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Arrow"],
     },
     {
+        src: "/img/marketplace/343570284.webp",
+        designId: 343570284,
+        name: "Earth Heart",
+        tags: ["Earth day"],
+    },
+    {
+        src: "/img/marketplace/359252852.webp",
+        designId: 359252852,
+        name: "Camping Marshmallow Marshmallow Weekend Adventurer",
+        tags: ["Marshmallow"],
+    },
+    {
         src: "/img/marketplace/336269996.webp",
         designId: 336269996,
         name: "Large Waterfowl Swan Portrait",
@@ -506,6 +781,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 327573649,
         name: "Wolf Moon",
         tags: ["Moon", "Wolf"],
+    },
+    {
+        src: "/img/marketplace/322242072.webp",
+        designId: 322242072,
+        name: "Moth moth with wood anemone",
+        tags: ["Moth"],
     },
     {
         src: "/img/marketplace/142088743.webp",
@@ -551,6 +832,19 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         backgroundColor: "#666666",
     },
     {
+        src: "/img/marketplace/325095141.webp",
+        designId: 325095141,
+        name: "Gold Gold Mining Gold Mining Gold Mining",
+        tags: ["Gold"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/309054624.webp",
+        designId: 309054624,
+        name: "Chainsaw Chainsaw Pocket Design",
+        tags: ["Chainsaw"],
+    },
+    {
         src: "/img/marketplace/173909489.webp",
         designId: 173909489,
         name: "Sunflower!",
@@ -587,6 +881,19 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Meditation"],
     },
     {
+        src: "/img/marketplace/343304978.webp",
+        designId: 343304978,
+        name: "Welder Spoiled By A Welder",
+        tags: ["Welder"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/359457328.webp",
+        designId: 359457328,
+        name: "Manta Rays Diving Stingrays Manta Rays Divers",
+        tags: ["Manta ray"],
+    },
+    {
         src: "/img/marketplace/193971353.webp",
         designId: 193971353,
         name: "Retro sunset with dandelion",
@@ -605,10 +912,29 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Humor"],
     },
     {
+        src: "/img/marketplace/325238497.webp",
+        designId: 325238497,
+        name: "lantern",
+        tags: ["Lantern"],
+    },
+    {
         src: "/img/marketplace/189778997.webp",
         designId: 189778997,
         name: "Cheese dairy parmesan gourmet",
         tags: ["Cheese"],
+    },
+    {
+        src: "/img/marketplace/323474711.webp",
+        designId: 323474711,
+        name: "Minotaur / Head",
+        tags: ["Buffalo"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/332476253.webp",
+        designId: 332476253,
+        name: "Dubai Heartbeat Skyline Dubai",
+        tags: ["Dubai"],
     },
     {
         src: "/img/marketplace/342394135.webp",
@@ -654,6 +980,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Cat"],
     },
     {
+        src: "/img/marketplace/173674990.webp",
+        designId: 173674990,
+        name: "never forget walkman",
+        tags: ["Walkman"],
+    },
+    {
         src: "/img/marketplace/170905926.webp",
         designId: 170905926,
         name: "Skull mechanic with tool",
@@ -667,16 +999,65 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Owl"],
     },
     {
+        src: "/img/marketplace/178281851.webp",
+        designId: 178281851,
+        name: "A diver with water in the Goggles, swim, swimming",
+        tags: ["Swimming"],
+    },
+    {
+        src: "/img/marketplace/315596456.webp",
+        designId: 315596456,
+        name: "Mistletoe",
+        tags: ["Mistletoe"],
+    },
+    {
+        src: "/img/marketplace/319117734.webp",
+        designId: 319117734,
+        name: "Slot Machine Slots Gambling Casino - online casino $",
+        tags: ["Slot machine"],
+    },
+    {
+        src: "/img/marketplace/325270304.webp",
+        designId: 325270304,
+        name: "Pharmacist Pharmacist Mom Tougher",
+        tags: ["Pharmacist"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/198517667.webp",
         designId: 198517667,
         name: "Kangaroo Kangaroos Baby Sayings",
         tags: ["Kangaroo", "Baby"],
     },
     {
+        src: "/img/marketplace/352970374.webp",
+        designId: 352970374,
+        name: "Funny If I Won The Lottery You'd Notice",
+        tags: ["Lottery"],
+    },
+    {
         src: "/img/marketplace/16660564.png",
         designId: 16660564,
         name: "Simple Square",
         tags: ["Line"],
+    },
+    {
+        src: "/img/marketplace/192625102.webp",
+        designId: 192625102,
+        name: "HonkuRisingSun",
+        tags: ["Goose"],
+    },
+    {
+        src: "/img/marketplace/336340042.webp",
+        designId: 336340042,
+        name: "Afro Groove",
+        tags: ["Afro"],
+    },
+    {
+        src: "/img/marketplace/327090062.webp",
+        designId: 327090062,
+        name: "Vancouver, Canada",
+        tags: ["Vancouver"],
     },
     {
         src: "/img/marketplace/142133135.webp",
@@ -703,10 +1084,42 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Desert"],
     },
     {
+        src: "/img/marketplace/309525275.webp",
+        designId: 309525275,
+        name: "Dripping honey",
+        tags: ["Honey"],
+    },
+    {
+        src: "/img/marketplace/333072014.webp",
+        designId: 333072014,
+        name: "powered by matcha, matcha",
+        tags: ["Matcha"],
+    },
+    {
         src: "/img/marketplace/182665088.webp",
         designId: 182665088,
         name: "Bat Sweet",
         tags: ["Bat"],
+    },
+    {
+        src: "/img/marketplace/320408837.webp",
+        designId: 320408837,
+        name: "The Lady of Steampunk",
+        tags: ["Steampunk"],
+    },
+    {
+        src: "/img/marketplace/341744767.webp",
+        designId: 341744767,
+        name: "Greece Greece Greece",
+        tags: ["Greece"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/188485262.webp",
+        designId: 188485262,
+        name: "screwdriver",
+        tags: ["Screwdriver"],
+        backgroundColor: "#666666",
     },
     {
         src: "/img/marketplace/631560.png",
@@ -715,10 +1128,22 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Line"],
     },
     {
+        src: "/img/marketplace/197631967.webp",
+        designId: 197631967,
+        name: "Bird Watching Birds Watching Birding Bird",
+        tags: ["Bird watching"],
+    },
+    {
         src: "/img/marketplace/338708031.webp",
         designId: 338708031,
         name: "Monster Truck",
         tags: ["Truck"],
+    },
+    {
+        src: "/img/marketplace/159999655.webp",
+        designId: 159999655,
+        name: "Helsinki",
+        tags: ["Helsinki"],
     },
     {
         src: "/img/marketplace/175578401.webp",
@@ -726,6 +1151,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         name: "King poker card skeleton",
         tags: ["Skull"],
         backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/315326408.webp",
+        designId: 315326408,
+        name: "CEO Domains",
+        tags: ["Ceo"],
     },
     {
         src: "/img/marketplace/166632441.webp",
@@ -746,11 +1177,35 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Pattern"],
     },
     {
+        src: "/img/marketplace/333234570.webp",
+        designId: 333234570,
+        name: "Blue retro television",
+        tags: ["Television"],
+    },
+    {
         src: "/img/marketplace/6273337.png",
         designId: 6273337,
         name: "White waveforms",
         tags: ["Music"],
         backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/315540676.webp",
+        designId: 315540676,
+        name: "Orangutan Retro",
+        tags: ["Orangutan"],
+    },
+    {
+        src: "/img/marketplace/340753745.webp",
+        designId: 340753745,
+        name: "mystical halloween ghost ghost ghost",
+        tags: ["Ghost"],
+    },
+    {
+        src: "/img/marketplace/175263790.webp",
+        designId: 175263790,
+        name: "Rainbow pyramid",
+        tags: ["Pyramid"],
     },
     {
         src: "/img/marketplace/159576343.webp",
@@ -763,6 +1218,13 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 328036274,
         name: "Fox",
         tags: ["Fox"],
+    },
+    {
+        src: "/img/marketplace/164179552.webp",
+        designId: 164179552,
+        name: "Forklift Evolution Forklift Driver Forklift",
+        tags: ["Forklift"],
+        backgroundColor: "#666666",
     },
     {
         src: "/img/marketplace/321813488.webp",
@@ -783,6 +1245,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Paint splash"],
     },
     {
+        src: "/img/marketplace/350667655.webp",
+        designId: 350667655,
+        name: "Vintage Boombox",
+        tags: ["Boombox"],
+    },
+    {
         src: "/img/marketplace/16645869.png",
         designId: 16645869,
         name: "Music Icon Note",
@@ -795,11 +1263,23 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Garden"],
     },
     {
+        src: "/img/marketplace/345808883.webp",
+        designId: 345808883,
+        name: "Witch Spell Broom",
+        tags: ["Spell"],
+    },
+    {
         src: "/img/marketplace/338380477.webp",
         designId: 338380477,
         name: "Tree of Life Symbol",
         tags: ["Symbol"],
         backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/348211220.webp",
+        designId: 348211220,
+        name: "Sausage Roll Illustration - Weathered Look",
+        tags: ["Sausage"],
     },
     {
         src: "/img/marketplace/158137368.webp",
@@ -827,16 +1307,60 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Music"],
     },
     {
+        src: "/img/marketplace/328143648.webp",
+        designId: 328143648,
+        name: "Mountain sketch",
+        tags: ["Sketch"],
+    },
+    {
+        src: "/img/marketplace/314405323.webp",
+        designId: 314405323,
+        name: "Solar system",
+        tags: ["Solar system"],
+    },
+    {
+        src: "/img/marketplace/319421181.webp",
+        designId: 319421181,
+        name: "Los Angeles",
+        tags: ["Los angeles"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/338637602.webp",
+        designId: 338637602,
+        name: "Weightlifting Weightlifting",
+        tags: ["Weightlifting"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/322913795.webp",
+        designId: 322913795,
+        name: "World Map Vintage",
+        tags: ["Map vintage"],
+    },
+    {
         src: "/img/marketplace/156657984.webp",
         designId: 156657984,
         name: "Hummingbird Polygon",
         tags: ["Hummingbird"],
     },
     {
+        src: "/img/marketplace/317030644.webp",
+        designId: 317030644,
+        name: "Atom Atomic Nucleus Atoms Atomic Icon Icon Sign",
+        tags: ["Atom"],
+    },
+    {
         src: "/img/marketplace/320187305.webp",
         designId: 320187305,
         name: "Evil Lion Head Tattoo",
         tags: ["Lion"],
+    },
+    {
+        src: "/img/marketplace/337328478.webp",
+        designId: 337328478,
+        name: "Chameleon Chameleon Chameleon",
+        tags: ["Chameleon"],
     },
     {
         src: "/img/marketplace/135709928.webp",
@@ -857,10 +1381,29 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Flamingo"],
     },
     {
+        src: "/img/marketplace/159723750.webp",
+        designId: 159723750,
+        name: "Chakra Mandala",
+        tags: ["Chakra"],
+    },
+    {
         src: "/img/marketplace/136444145.png",
         designId: 136444145,
         name: "sheriff star",
         tags: ["Star"],
+    },
+    {
+        src: "/img/marketplace/147237049.webp",
+        designId: 147237049,
+        name: "passport",
+        tags: ["Passport"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/189649285.webp",
+        designId: 189649285,
+        name: "Distressed Meteor",
+        tags: ["Meteor"],
     },
     {
         src: "/img/marketplace/343965658.webp",
@@ -869,16 +1412,54 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Panda"],
     },
     {
+        src: "/img/marketplace/194275185.webp",
+        designId: 194275185,
+        name: "Lawyer Lawyer Lawyer Lawyer",
+        tags: ["Lawyer"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/171348804.webp",
         designId: 171348804,
         name: "Bravery Kanji Japanese character",
         tags: ["Japanese"],
     },
     {
+        src: "/img/marketplace/311244659.webp",
+        designId: 311244659,
+        name: "\"Smile\" handwriting with smiley",
+        tags: ["Smiley"],
+    },
+    {
+        src: "/img/marketplace/16090352.webp",
+        designId: 16090352,
+        name: "Sister",
+        tags: ["Sister"],
+    },
+    {
+        src: "/img/marketplace/309389680.webp",
+        designId: 309389680,
+        name: "Introverted Telescope Astronomy Space",
+        tags: ["Telescope"],
+    },
+    {
+        src: "/img/marketplace/315833498.webp",
+        designId: 315833498,
+        name: "Creative gift for newborns",
+        tags: ["Newborn"],
+    },
+    {
         src: "/img/marketplace/336007970.webp",
         designId: 336007970,
         name: "SERENITY AMIDST PEAKS YOGA",
         tags: ["Yoga"],
+    },
+    {
+        src: "/img/marketplace/360842711.webp",
+        designId: 360842711,
+        name: "Lemonade Stand Lemonade Limo",
+        tags: ["Lemonade"],
+        backgroundColor: "#666666",
     },
     {
         src: "/img/marketplace/335758098.webp",
@@ -899,6 +1480,24 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Star"],
     },
     {
+        src: "/img/marketplace/142112046.webp",
+        designId: 142112046,
+        name: "crown crown koenig king castle castle tower burg2",
+        tags: ["Castle tower"],
+    },
+    {
+        src: "/img/marketplace/339853497.webp",
+        designId: 339853497,
+        name: "Algebra Algebra Algebra",
+        tags: ["Algebra"],
+    },
+    {
+        src: "/img/marketplace/336616430.webp",
+        designId: 336616430,
+        name: "Mustache Sir",
+        tags: ["Mustache"],
+    },
+    {
         src: "/img/marketplace/328962355.webp",
         designId: 328962355,
         name: "Spider in web",
@@ -917,10 +1516,28 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Squirrel"],
     },
     {
+        src: "/img/marketplace/170105185.webp",
+        designId: 170105185,
+        name: "Scorpio",
+        tags: ["Scorpio"],
+    },
+    {
+        src: "/img/marketplace/353616084.webp",
+        designId: 353616084,
+        name: "Turkey Chickens Bird Turkey",
+        tags: ["Turkey"],
+    },
+    {
         src: "/img/marketplace/322347509.webp",
         designId: 322347509,
         name: "Dragon Fantasy Mythology",
         tags: ["Dragon"],
+    },
+    {
+        src: "/img/marketplace/360960802.webp",
+        designId: 360960802,
+        name: "Cricket with bandoneon",
+        tags: ["Cricket insect"],
     },
     {
         src: "/img/marketplace/313442809.webp",
@@ -941,6 +1558,24 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Punk"],
     },
     {
+        src: "/img/marketplace/338571522.webp",
+        designId: 338571522,
+        name: "Rhino Rhino Sayings",
+        tags: ["Rhino"],
+    },
+    {
+        src: "/img/marketplace/332196885.webp",
+        designId: 332196885,
+        name: "Axe Axe Axe Throwing",
+        tags: ["Axe"],
+    },
+    {
+        src: "/img/marketplace/166636932.webp",
+        designId: 166636932,
+        name: "rave",
+        tags: ["Rave"],
+    },
+    {
         src: "/img/marketplace/191093347.webp",
         designId: 191093347,
         name: "Vinyl record",
@@ -957,6 +1592,18 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 169869262,
         name: "Skateboard Dinosaurs",
         tags: ["Dinosaur"],
+    },
+    {
+        src: "/img/marketplace/329695308.webp",
+        designId: 329695308,
+        name: "Badger",
+        tags: ["Badger"],
+    },
+    {
+        src: "/img/marketplace/320232349.webp",
+        designId: 320232349,
+        name: "Hustle Odds",
+        tags: ["Hustle"],
     },
     {
         src: "/img/marketplace/351752138.webp",
@@ -983,16 +1630,47 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Desert"],
     },
     {
+        src: "/img/marketplace/350533442.webp",
+        designId: 350533442,
+        name: "Starfish",
+        tags: ["Starfish"],
+    },
+    {
         src: "/img/marketplace/333360079.webp",
         designId: 333360079,
         name: "Beautiful floral pattern",
         tags: ["Pattern"],
     },
     {
+        src: "/img/marketplace/320690965.webp",
+        designId: 320690965,
+        name: "Wedding Rings Ring Wedding",
+        tags: ["Ring"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/303935967.webp",
+        designId: 303935967,
+        name: "Cat Renaissance Cats Funny Art",
+        tags: ["Renaissance"],
+    },
+    {
+        src: "/img/marketplace/192177608.webp",
+        designId: 192177608,
+        name: "Sparkling wine",
+        tags: ["Wine"],
+    },
+    {
         src: "/img/marketplace/332146692.webp",
         designId: 332146692,
         name: "Panther fire geometric design",
         tags: ["Tiger", "Fire"],
+    },
+    {
+        src: "/img/marketplace/318788191.webp",
+        designId: 318788191,
+        name: "eat sleep rugby repeat - Food Sleep Rugby",
+        tags: ["Rugby"],
     },
     {
         src: "/img/marketplace/176083552.webp",
@@ -1032,6 +1710,18 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Cat"],
     },
     {
+        src: "/img/marketplace/16904054.webp",
+        designId: 16904054,
+        name: "Ambulance",
+        tags: ["Ambulance"],
+    },
+    {
+        src: "/img/marketplace/330117817.webp",
+        designId: 330117817,
+        name: "Running Marathon Woman Silhouette",
+        tags: ["Marathon"],
+    },
+    {
         src: "/img/marketplace/329576779.webp",
         designId: 329576779,
         name: "Yggdrasil",
@@ -1057,16 +1747,53 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Retro sunset"],
     },
     {
+        src: "/img/marketplace/338339570.webp",
+        designId: 338339570,
+        name: "Greyhound Greyhound Greyhound",
+        tags: ["Greyhound"],
+    },
+    {
+        src: "/img/marketplace/331020955.webp",
+        designId: 331020955,
+        name: "hyena",
+        tags: ["Hyena"],
+    },
+    {
         src: "/img/marketplace/327027728.webp",
         designId: 327027728,
         name: "Book Reading Lover Gift",
         tags: ["Book"],
     },
     {
+        src: "/img/marketplace/340899218.webp",
+        designId: 340899218,
+        name: "Bisons Bison",
+        tags: ["Bison"],
+    },
+    {
         src: "/img/marketplace/351886043.webp",
         designId: 351886043,
         name: "Japanese tiger illustration",
         tags: ["Tiger"],
+    },
+    {
+        src: "/img/marketplace/159757342.webp",
+        designId: 159757342,
+        name: "Toronto Skyline at Night / Toronto at Night",
+        tags: ["Toronto"],
+    },
+    {
+        src: "/img/marketplace/345469275.webp",
+        designId: 345469275,
+        name: "Egg Egg Egg",
+        tags: ["Egg"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/321511109.webp",
+        designId: 321511109,
+        name: "I Love Texas | I Heart Texas | Texas",
+        tags: ["Texas"],
     },
     {
         src: "/img/marketplace/185808261.webp",
@@ -1099,6 +1826,19 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Spring"],
     },
     {
+        src: "/img/marketplace/339554051.webp",
+        designId: 339554051,
+        name: "Full Moon Halloween Midnight Kids Haunted House",
+        tags: ["Haunted house"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/142555119.webp",
+        designId: 142555119,
+        name: "Green Bacteria Monster",
+        tags: ["Bacteria"],
+    },
+    {
         src: "/img/marketplace/192045148.webp",
         designId: 192045148,
         name: "Flowers",
@@ -1117,16 +1857,34 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Team"],
     },
     {
+        src: "/img/marketplace/195806255.webp",
+        designId: 195806255,
+        name: "Seoul KOreanisch",
+        tags: ["Seoul"],
+    },
+    {
         src: "/img/marketplace/304647473.webp",
         designId: 304647473,
         name: "Avocado Mama Mom Love",
         tags: ["Avocado"],
     },
     {
+        src: "/img/marketplace/309440845.webp",
+        designId: 309440845,
+        name: "Gemstones",
+        tags: ["Gemstone"],
+    },
+    {
         src: "/img/marketplace/179321184.webp",
         designId: 179321184,
         name: "Sakura cherry blossom",
         tags: ["Cherry"],
+    },
+    {
+        src: "/img/marketplace/346113568.webp",
+        designId: 346113568,
+        name: "Narwhal Chibi Kawaii",
+        tags: ["Narwhal"],
     },
     {
         src: "/img/marketplace/189205151.webp",
@@ -1141,10 +1899,52 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Bicycle"],
     },
     {
+        src: "/img/marketplace/189491775.webp",
+        designId: 189491775,
+        name: "Cricket cricket bat cricket cricket match",
+        tags: ["Cricket"],
+    },
+    {
         src: "/img/marketplace/319370175.webp",
         designId: 319370175,
         name: "Koala bear sleeping. Great",
         tags: ["Koala", "Bear"],
+    },
+    {
+        src: "/img/marketplace/320740382.webp",
+        designId: 320740382,
+        name: "Electric Baby Lion Thunder",
+        tags: ["Thunder"],
+    },
+    {
+        src: "/img/marketplace/328184617.webp",
+        designId: 328184617,
+        name: "Ice Hockey Hockey Hockey",
+        tags: ["Hockey"],
+    },
+    {
+        src: "/img/marketplace/199217887.webp",
+        designId: 199217887,
+        name: "Sayings Canyoneering Canyon Canyoning Abseiling",
+        tags: ["Canyon"],
+    },
+    {
+        src: "/img/marketplace/327619985.webp",
+        designId: 327619985,
+        name: "Tool",
+        tags: ["Tools"],
+    },
+    {
+        src: "/img/marketplace/351535612.webp",
+        designId: 351535612,
+        name: "Tortoises Tortoise",
+        tags: ["Tortoise"],
+    },
+    {
+        src: "/img/marketplace/338995999.webp",
+        designId: 338995999,
+        name: "Kaenguru Melbourne",
+        tags: ["Melbourne"],
     },
     {
         src: "/img/marketplace/137452025.png",
@@ -1178,6 +1978,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         backgroundColor: "#666666",
     },
     {
+        src: "/img/marketplace/320003289.webp",
+        designId: 320003289,
+        name: "Woman with jewelry",
+        tags: ["Jewelry"],
+    },
+    {
         src: "/img/marketplace/14366544.webp",
         designId: 14366544,
         name: "Disco ball mirror",
@@ -1191,10 +1997,23 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         backgroundColor: "#666666",
     },
     {
+        src: "/img/marketplace/351177673.webp",
+        designId: 351177673,
+        name: "Bulldog",
+        tags: ["Bulldog"],
+    },
+    {
         src: "/img/marketplace/345420980.webp",
         designId: 345420980,
         name: "Ramen!!",
         tags: ["Ramen"],
+    },
+    {
+        src: "/img/marketplace/312691979.webp",
+        designId: 312691979,
+        name: "Ireland",
+        tags: ["Ireland"],
+        backgroundColor: "#666666",
     },
     {
         src: "/img/marketplace/309014512.webp",
@@ -1222,10 +2041,23 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Folk art"],
     },
     {
+        src: "/img/marketplace/178096512.webp",
+        designId: 178096512,
+        name: "Accordion Funny Accordion",
+        tags: ["Accordion"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/136195447.png",
         designId: 136195447,
         name: "Tribal",
         tags: ["Shapes"],
+    },
+    {
+        src: "/img/marketplace/323236441.webp",
+        designId: 323236441,
+        name: "Toucan Do It",
+        tags: ["Toucan"],
     },
     {
         src: "/img/marketplace/175327098.webp",
@@ -1234,10 +2066,66 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Castle"],
     },
     {
+        src: "/img/marketplace/313055688.webp",
+        designId: 313055688,
+        name: "Hikers Hiker Mountains Mountain Valley Valleys Hiking",
+        tags: ["Valley"],
+    },
+    {
         src: "/img/marketplace/324057679.webp",
         designId: 324057679,
         name: "Wolf Mandala Boho",
         tags: ["Boho", "Wolf"],
+    },
+    {
+        src: "/img/marketplace/329766697.webp",
+        designId: 329766697,
+        name: "Airplane Heartbeat",
+        tags: ["Airplane"],
+    },
+    {
+        src: "/img/marketplace/339656569.webp",
+        designId: 339656569,
+        name: "Pickle Pickle Pickle",
+        tags: ["Pickle"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/345573455.webp",
+        designId: 345573455,
+        name: "Pelicans Pelican",
+        tags: ["Pelican"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/355455490.webp",
+        designId: 355455490,
+        name: "Koi in the red Zen circle",
+        tags: ["Zen"],
+    },
+    {
+        src: "/img/marketplace/323647559.webp",
+        designId: 323647559,
+        name: "Cat Daddy Cats Father Cat Dad Dad Father's Day Cat",
+        tags: ["Cat dad"],
+    },
+    {
+        src: "/img/marketplace/316400517.webp",
+        designId: 316400517,
+        name: "Hot Dog Hotdog",
+        tags: ["Hot dog"],
+    },
+    {
+        src: "/img/marketplace/313625096.webp",
+        designId: 313625096,
+        name: "seashells shell collector shell collecting Gift",
+        tags: ["Seashell"],
+    },
+    {
+        src: "/img/marketplace/332470407.webp",
+        designId: 332470407,
+        name: "Fire Brigade Firefighter Fire Truck",
+        tags: ["Fire truck"],
     },
     {
         src: "/img/marketplace/179096839.webp",
@@ -1252,10 +2140,28 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Hot on Socials", "Rose"],
     },
     {
+        src: "/img/marketplace/347917198.webp",
+        designId: 347917198,
+        name: "Salamanders Salamander",
+        tags: ["Salamander"],
+    },
+    {
+        src: "/img/marketplace/169930678.webp",
+        designId: 169930678,
+        name: "broccoli",
+        tags: ["Broccoli"],
+    },
+    {
         src: "/img/marketplace/340871402.webp",
         designId: 340871402,
         name: "Hedgehog Whitebellied Spiny Love",
         tags: ["Hedgehog"],
+    },
+    {
+        src: "/img/marketplace/340093617.webp",
+        designId: 340093617,
+        name: "National Pumpkin Day Fall",
+        tags: ["Pumpkin patch"],
     },
     {
         src: "/img/marketplace/137976893.png",
@@ -1282,10 +2188,43 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Map"],
     },
     {
+        src: "/img/marketplace/155377362.webp",
+        designId: 155377362,
+        name: "Salsa",
+        tags: ["Salsa"],
+    },
+    {
+        src: "/img/marketplace/169982552.webp",
+        designId: 169982552,
+        name: "Appleboy stable work horses",
+        tags: ["Groom"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/161802608.webp",
         designId: 161802608,
         name: "Skull Crow and Roses",
         tags: ["Skull"],
+    },
+    {
+        src: "/img/marketplace/337292097.webp",
+        designId: 337292097,
+        name: "Geometry Heart",
+        tags: ["Geometry"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/320180176.webp",
+        designId: 320180176,
+        name: "Pregnancy",
+        tags: ["Pregnancy"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/324108821.webp",
+        designId: 324108821,
+        name: "Heron",
+        tags: ["Heron"],
     },
     {
         src: "/img/marketplace/155818148.webp",
@@ -1304,6 +2243,19 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 142909550,
         name: "Wizard",
         tags: ["Wizard"],
+    },
+    {
+        src: "/img/marketplace/181148130.webp",
+        designId: 181148130,
+        name: "stockholm skyline",
+        tags: ["Stockholm"],
+    },
+    {
+        src: "/img/marketplace/311451553.webp",
+        designId: 311451553,
+        name: "Mystical Fortune Teller Crystal Ball Gift",
+        tags: ["Crystal ball"],
+        backgroundColor: "#666666",
     },
     {
         src: "/img/marketplace/308496631.webp",
@@ -1325,6 +2277,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Rainbow"],
     },
     {
+        src: "/img/marketplace/16951278.webp",
+        designId: 16951278,
+        name: "heavy metal",
+        tags: ["Heavy metal"],
+    },
+    {
         src: "/img/marketplace/155977205.webp",
         designId: 155977205,
         name: "Fairy elf dust",
@@ -1335,6 +2293,24 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 137454017,
         name: "Vintage Camera",
         tags: ["Travel"],
+    },
+    {
+        src: "/img/marketplace/338018933.webp",
+        designId: 338018933,
+        name: "Goldfish",
+        tags: ["Goldfish"],
+    },
+    {
+        src: "/img/marketplace/178251911.webp",
+        designId: 178251911,
+        name: "The heart between two fires",
+        tags: ["Sacred heart"],
+    },
+    {
+        src: "/img/marketplace/352287388.webp",
+        designId: 352287388,
+        name: "Plumber 25th Anniversary 25th Anniversary",
+        tags: ["Anniversary"],
     },
     {
         src: "/img/marketplace/153318745.webp",
@@ -1371,6 +2347,13 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 306567432,
         name: "ENG Homemade Orange Marmelade",
         tags: ["Food"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/166105053.webp",
+        designId: 166105053,
+        name: "Pirate pirate pirate pirate head piracy",
+        tags: ["Pirate"],
         backgroundColor: "#666666",
     },
     {
@@ -1416,6 +2399,13 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Mandala"],
     },
     {
+        src: "/img/marketplace/340737960.webp",
+        designId: 340737960,
+        name: "Olive",
+        tags: ["Olive"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/331114653.webp",
         designId: 331114653,
         name: "Flower Dark Blue Flowers",
@@ -1426,6 +2416,19 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 151545194,
         name: "Anchor",
         tags: ["Anchor"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/359310045.webp",
+        designId: 359310045,
+        name: "Snail",
+        tags: ["Snail"],
+    },
+    {
+        src: "/img/marketplace/339419074.webp",
+        designId: 339419074,
+        name: "Argentina Argentina Argentina",
+        tags: ["Argentina"],
         backgroundColor: "#666666",
     },
     {
@@ -1508,6 +2511,13 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Symbol"],
     },
     {
+        src: "/img/marketplace/360229270.webp",
+        designId: 360229270,
+        name: "I have volleyball Volleyball Volleyball Player",
+        tags: ["Volleyball"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/198828140.webp",
         designId: 198828140,
         name: "Chess Family Matching King",
@@ -1551,6 +2561,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Polar bear", "Bear"],
     },
     {
+        src: "/img/marketplace/322277167.webp",
+        designId: 322277167,
+        name: "Cabin at the Lake Watercolor",
+        tags: ["Cabin"],
+    },
+    {
         src: "/img/marketplace/16644940.png",
         designId: 16644940,
         name: "Moto Skull with Wings",
@@ -1563,10 +2579,22 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Hourglass"],
     },
     {
+        src: "/img/marketplace/318338842.webp",
+        designId: 318338842,
+        name: "Nilpferd Flusspferd Hippo Auquarell",
+        tags: ["Hippo"],
+    },
+    {
         src: "/img/marketplace/345434489.webp",
         designId: 345434489,
         name: "Vintage Vinyl Record Plants",
         tags: ["Vinyl"],
+    },
+    {
+        src: "/img/marketplace/300353309.webp",
+        designId: 300353309,
+        name: "Ice Hockey Player I Ice Hockey Ice Hockey Players",
+        tags: ["Ice hockey"],
     },
     {
         src: "/img/marketplace/311415610.webp",
@@ -1581,10 +2609,28 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Vinyl"],
     },
     {
+        src: "/img/marketplace/178202921.webp",
+        designId: 178202921,
+        name: "Golden Retriever with waterfall",
+        tags: ["Waterfall pool"],
+    },
+    {
+        src: "/img/marketplace/340195762.webp",
+        designId: 340195762,
+        name: "Fishing Fisherman Fisherman Popart",
+        tags: ["Fisherman"],
+    },
+    {
         src: "/img/marketplace/327430874.webp",
         designId: 327430874,
         name: "Baseball Player",
         tags: ["Baseball"],
+    },
+    {
+        src: "/img/marketplace/324319622.webp",
+        designId: 324319622,
+        name: "Alaska",
+        tags: ["Alaska"],
     },
     {
         src: "/img/marketplace/136673920.png",
@@ -1599,10 +2645,41 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Checkered"],
     },
     {
+        src: "/img/marketplace/188492139.webp",
+        designId: 188492139,
+        name: "Candy",
+        tags: ["Candy"],
+    },
+    {
+        src: "/img/marketplace/350725938.webp",
+        designId: 350725938,
+        name: "Firefly",
+        tags: ["Firefly"],
+    },
+    {
         src: "/img/marketplace/319215849.webp",
         designId: 319215849,
         name: "DRIFT CAR",
         tags: ["Car"],
+    },
+    {
+        src: "/img/marketplace/317891132.webp",
+        designId: 317891132,
+        name: "Chili pepper",
+        tags: ["Chili pepper"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/340354876.webp",
+        designId: 340354876,
+        name: "Minotaur Harpy Unicorn Centaur",
+        tags: ["Centaur"],
+    },
+    {
+        src: "/img/marketplace/322764314.webp",
+        designId: 322764314,
+        name: "Big Beetle Stag - giant beetle deer",
+        tags: ["Beetle"],
     },
     {
         src: "/img/marketplace/333239165.webp",
@@ -1612,10 +2689,22 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         backgroundColor: "#666666",
     },
     {
+        src: "/img/marketplace/156312803.webp",
+        designId: 156312803,
+        name: "ox chinese astrological sign ox chi astrology",
+        tags: ["Astrology"],
+    },
+    {
         src: "/img/marketplace/350141501.webp",
         designId: 350141501,
         name: "Leopard",
         tags: ["Leopard"],
+    },
+    {
+        src: "/img/marketplace/309852093.webp",
+        designId: 309852093,
+        name: "Neon Troll",
+        tags: ["Troll"],
     },
     {
         src: "/img/marketplace/170524485.webp",
@@ -1635,6 +2724,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 342054456,
         name: "Winter Deer",
         tags: ["Winter"],
+    },
+    {
+        src: "/img/marketplace/349288398.webp",
+        designId: 349288398,
+        name: "MARRIED bachelorette PARTY",
+        tags: ["Bachelorette"],
     },
     {
         src: "/img/marketplace/319772763.webp",
@@ -1668,6 +2763,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         backgroundColor: "#666666",
     },
     {
+        src: "/img/marketplace/314782195.webp",
+        designId: 314782195,
+        name: "Prague",
+        tags: ["Prague"],
+    },
+    {
         src: "/img/marketplace/161216077.webp",
         designId: 161216077,
         name: "Beach palm trees sea",
@@ -1686,6 +2787,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Hip hop"],
     },
     {
+        src: "/img/marketplace/360621798.webp",
+        designId: 360621798,
+        name: "Basketball Tactics Blackboard Coach Play T-Shirt",
+        tags: ["Chalkboard"],
+    },
+    {
         src: "/img/marketplace/328135351.webp",
         designId: 328135351,
         name: "Asian Tiger Tattoo Japan",
@@ -1698,11 +2805,48 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Skiing"],
     },
     {
+        src: "/img/marketplace/192926672.webp",
+        designId: 192926672,
+        name: "Veterinarian Veterinarian Veterinarian Veterinarian Physician",
+        tags: ["Veterinarian"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/321909305.webp",
+        designId: 321909305,
+        name: "Bubble Tea Adler Boba Tea Bobaholic",
+        tags: ["Bubble tea"],
+    },
+    {
+        src: "/img/marketplace/328787034.webp",
+        designId: 328787034,
+        name: "Watch Collector Horologist Collecting Watches",
+        tags: ["Watch"],
+    },
+    {
+        src: "/img/marketplace/343072764.webp",
+        designId: 343072764,
+        name: "Good Positive Vibes",
+        tags: ["Positive vibes"],
+    },
+    {
+        src: "/img/marketplace/360487596.webp",
+        designId: 360487596,
+        name: "Samurai Corgi Japanese Woodcut Style",
+        tags: ["Woodcut"],
+    },
+    {
         src: "/img/marketplace/306567198.png",
         designId: 306567198,
         name: "Regenbogen Sticker",
         tags: ["Rainbow"],
         backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/164802289.webp",
+        designId: 164802289,
+        name: "Barber barber saying",
+        tags: ["Barber"],
     },
     {
         src: "/img/marketplace/137146856.webp",
@@ -1742,10 +2886,30 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         backgroundColor: "#666666",
     },
     {
+        src: "/img/marketplace/14766682.webp",
+        designId: 14766682,
+        name: "headphones headphones dj audio tennis",
+        tags: ["Headphones"],
+    },
+    {
         src: "/img/marketplace/343236394.webp",
         designId: 343236394,
         name: "Sailboat",
         tags: ["Sailboat"],
+    },
+    {
+        src: "/img/marketplace/317316579.webp",
+        designId: 317316579,
+        name: "Midwife Nett Future Midwife",
+        tags: ["Midwife"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/173175418.webp",
+        designId: 173175418,
+        name: "Skeletons",
+        tags: ["Skeleton"],
+        backgroundColor: "#666666",
     },
     {
         src: "/img/marketplace/156650823.webp",
@@ -1754,10 +2918,30 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Cherry"],
     },
     {
+        src: "/img/marketplace/320025999.webp",
+        designId: 320025999,
+        name: "bakery dessert cake carrot delicious recipe",
+        tags: ["Carrot"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/157452014.webp",
+        designId: 157452014,
+        name: "Programmer",
+        tags: ["Programmer"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/162551430.webp",
         designId: 162551430,
         name: "Radio",
         tags: ["Radio"],
+    },
+    {
+        src: "/img/marketplace/199002719.webp",
+        designId: 199002719,
+        name: "skull head of death dagger knife dagger old",
+        tags: ["Dagger"],
     },
     {
         src: "/img/marketplace/326563155.webp",
@@ -1785,10 +2969,35 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Running"],
     },
     {
+        src: "/img/marketplace/181945172.webp",
+        designId: 181945172,
+        name: "lotus",
+        tags: ["Lotus"],
+    },
+    {
+        src: "/img/marketplace/314782316.webp",
+        designId: 314782316,
+        name: "Amsterdam",
+        tags: ["Amsterdam"],
+    },
+    {
         src: "/img/marketplace/350369705.webp",
         designId: 350369705,
         name: "Shroomin' & Groovin'",
         tags: ["Hot on Socials"],
+    },
+    {
+        src: "/img/marketplace/315474304.webp",
+        designId: 315474304,
+        name: "Crazy Cat Lady",
+        tags: ["Crazy cat lady"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/325914639.webp",
+        designId: 325914639,
+        name: "Kenya",
+        tags: ["Kenya"],
     },
     {
         src: "/img/marketplace/309631421.webp",
@@ -1802,6 +3011,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 333284026,
         name: "Parrot On Retro Sunset",
         tags: ["Retro sunset"],
+    },
+    {
+        src: "/img/marketplace/338306017.webp",
+        designId: 338306017,
+        name: "Dabbing Vampire Funny Dabbing Design",
+        tags: ["Vampire"],
     },
     {
         src: "/img/marketplace/316285816.webp",
@@ -1834,10 +3049,22 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Polar bear", "Bear"],
     },
     {
+        src: "/img/marketplace/184421853.webp",
+        designId: 184421853,
+        name: "Glitch Butterfly Aesthetic - Butterfly",
+        tags: ["Glitch"],
+    },
+    {
         src: "/img/marketplace/135686692.webp",
         designId: 135686692,
         name: "Cute owls",
         tags: ["Owl"],
+    },
+    {
+        src: "/img/marketplace/357668540.webp",
+        designId: 357668540,
+        name: "Corgi Corgis Welsh Corgi Corgi Owners Corgis",
+        tags: ["Corgi"],
     },
     {
         src: "/img/marketplace/328313027.webp",
@@ -1865,16 +3092,42 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Japanese"],
     },
     {
+        src: "/img/marketplace/308737824.webp",
+        designId: 308737824,
+        name: "Archer Archery Arrow Archery Archery",
+        tags: ["Archery"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/343929422.webp",
+        designId: 343929422,
+        name: "CLAM",
+        tags: ["Clam"],
+    },
+    {
         src: "/img/marketplace/360077046.webp",
         designId: 360077046,
         name: "Ocean Wave Guitar",
         tags: ["Ocean wave"],
     },
     {
+        src: "/img/marketplace/185449280.webp",
+        designId: 185449280,
+        name: "Jupiter bud in glaze",
+        tags: ["Jupiter"],
+    },
+    {
         src: "/img/marketplace/159955811.webp",
         designId: 159955811,
         name: "Moon and the wolf",
         tags: ["Wolf", "Moon"],
+    },
+    {
+        src: "/img/marketplace/321688798.webp",
+        designId: 321688798,
+        name: "Vermiculture, vermicompost, worm farm",
+        tags: ["Worm"],
+        backgroundColor: "#666666",
     },
     {
         src: "/img/marketplace/182532195.webp",
@@ -1901,6 +3154,13 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Surf"],
     },
     {
+        src: "/img/marketplace/343427557.webp",
+        designId: 343427557,
+        name: "Cheetah Proud To Be Cheetah Mom",
+        tags: ["Cheetah"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/323540592.webp",
         designId: 323540592,
         name: "Giraffe Pattern",
@@ -1913,10 +3173,34 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Boho", "Rainbow"],
     },
     {
+        src: "/img/marketplace/317297589.webp",
+        designId: 317297589,
+        name: "Scientist",
+        tags: ["Scientist"],
+    },
+    {
+        src: "/img/marketplace/303523779.webp",
+        designId: 303523779,
+        name: "I Am The Zookeeper Profession Zookeeper Zookeeper",
+        tags: ["Zookeeper"],
+    },
+    {
+        src: "/img/marketplace/162930673.webp",
+        designId: 162930673,
+        name: "motivation",
+        tags: ["Motivation"],
+    },
+    {
         src: "/img/marketplace/160913605.webp",
         designId: 160913605,
         name: "Seahorse",
         tags: ["Seahorse"],
+    },
+    {
+        src: "/img/marketplace/114410348.webp",
+        designId: 114410348,
+        name: "weekend mode on",
+        tags: ["Weekend"],
     },
     {
         src: "/img/marketplace/2151759.png",
@@ -1925,10 +3209,22 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Motorbike"],
     },
     {
+        src: "/img/marketplace/187438349.webp",
+        designId: 187438349,
+        name: "Grasshopper",
+        tags: ["Grasshopper"],
+    },
+    {
         src: "/img/marketplace/182088705.webp",
         designId: 182088705,
         name: "Dolphin dolphins",
         tags: ["Dolphin"],
+    },
+    {
+        src: "/img/marketplace/314462419.webp",
+        designId: 314462419,
+        name: "Lover Brick Wall Graffiti",
+        tags: ["Bricks"],
     },
     {
         src: "/img/marketplace/329419458.webp",
@@ -1937,10 +3233,60 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Camping"],
     },
     {
+        src: "/img/marketplace/328403791.webp",
+        designId: 328403791,
+        name: "Stamp Collector Postage Stamping Philatelist Men",
+        tags: ["Stamp"],
+    },
+    {
+        src: "/img/marketplace/341662087.webp",
+        designId: 341662087,
+        name: "Pilot God Created Pilot",
+        tags: ["Pilot"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/173590467.webp",
+        designId: 173590467,
+        name: "Vegan Vegan Vegan Vegetarian Vegetarian",
+        tags: ["Vegetarian"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/325943419.webp",
+        designId: 325943419,
+        name: "evil eye symbol",
+        tags: ["Evil eye"],
+    },
+    {
+        src: "/img/marketplace/328636489.webp",
+        designId: 328636489,
+        name: "Scooter Drawing Travel World Globe Trotter",
+        tags: ["Globe trotter"],
+    },
+    {
+        src: "/img/marketplace/343218498.webp",
+        designId: 343218498,
+        name: "Funny French Fries",
+        tags: ["French fries"],
+    },
+    {
+        src: "/img/marketplace/156484328.webp",
+        designId: 156484328,
+        name: "Funny barbecue saying - Dad chilling out a barbecue",
+        tags: ["Barbecue"],
+    },
+    {
         src: "/img/marketplace/352109282.webp",
         designId: 352109282,
         name: "Jellyfish Fire Medusa Cute",
         tags: ["Jellyfish", "Fire"],
+    },
+    {
+        src: "/img/marketplace/186142119.webp",
+        designId: 186142119,
+        name: "Mars",
+        tags: ["Mars"],
     },
     {
         src: "/img/marketplace/163961231.webp",
@@ -1955,10 +3301,22 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Teacher"],
     },
     {
+        src: "/img/marketplace/355929533.webp",
+        designId: 355929533,
+        name: "Witch With Wooden Twig Wand",
+        tags: ["Braids"],
+    },
+    {
         src: "/img/marketplace/631540.png",
         designId: 631540,
         name: "Motocross",
         tags: ["Motorbike"],
+    },
+    {
+        src: "/img/marketplace/156914026.webp",
+        designId: 156914026,
+        name: "Africa",
+        tags: ["Africa"],
     },
     {
         src: "/img/marketplace/194538865.webp",
@@ -1985,6 +3343,26 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Astronaut", "Moon"],
     },
     {
+        src: "/img/marketplace/308353271.webp",
+        designId: 308353271,
+        name: "Pirate Brother - Brother",
+        tags: ["Brother"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/155431258.webp",
+        designId: 155431258,
+        name: "Table tennis table tennis",
+        tags: ["Table tennis"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/329406205.webp",
+        designId: 329406205,
+        name: "Ballerina Opera Opera",
+        tags: ["Opera"],
+    },
+    {
         src: "/img/marketplace/137209834.webp",
         designId: 137209834,
         name: "Saxophone",
@@ -2009,10 +3387,35 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Skull"],
     },
     {
+        src: "/img/marketplace/317964420.webp",
+        designId: 317964420,
+        name: "The Dood Doodle Labradoodle Goldendoodle",
+        tags: ["Doodle"],
+    },
+    {
+        src: "/img/marketplace/176880670.webp",
+        designId: 176880670,
+        name: "Moose Moose Floral Pattern",
+        tags: ["Moose"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/348360375.webp",
+        designId: 348360375,
+        name: "Monday No Energy Saying Gift",
+        tags: ["Monday"],
+    },
+    {
         src: "/img/marketplace/136302854.webp",
         designId: 136302854,
         name: "Tennis logo",
         tags: ["Tennis"],
+    },
+    {
+        src: "/img/marketplace/179425971.webp",
+        designId: 179425971,
+        name: "Lizard lizard design.",
+        tags: ["Lizard"],
     },
     {
         src: "/img/marketplace/336934512.webp",
@@ -2031,6 +3434,19 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 425445,
         name: "Mom with Flower",
         tags: ["Rose"],
+    },
+    {
+        src: "/img/marketplace/319087835.webp",
+        designId: 319087835,
+        name: "Bagpipe Player Bagpipe Instrument Bagpipe Musician",
+        tags: ["Bagpipes"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/324248645.webp",
+        designId: 324248645,
+        name: "Forget The Diving Board Cliffs Are Where It's At",
+        tags: ["Cliff"],
     },
     {
         src: "/img/marketplace/347232477.webp",
@@ -2052,10 +3468,29 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         backgroundColor: "#666666",
     },
     {
+        src: "/img/marketplace/316524661.webp",
+        designId: 316524661,
+        name: "Skull Bauhaus vintage style",
+        tags: ["Bauhaus"],
+    },
+    {
+        src: "/img/marketplace/324384844.webp",
+        designId: 324384844,
+        name: "Snorkeler Snorkeling - Let's Go Snorkeling",
+        tags: ["Snorkeling"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/333949585.webp",
         designId: 333949585,
         name: "Panda Bear Samurai Japanese",
         tags: ["Japanese", "Bear"],
+    },
+    {
+        src: "/img/marketplace/329838313.webp",
+        designId: 329838313,
+        name: "Techno,Techno and Techno",
+        tags: ["Techno"],
     },
     {
         src: "/img/marketplace/147354475.webp",
@@ -2080,6 +3515,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 350369777,
         name: "Mushrooms Lexicon",
         tags: ["Hot on Socials"],
+    },
+    {
+        src: "/img/marketplace/333003173.webp",
+        designId: 333003173,
+        name: "Letter f marbled green",
+        tags: ["Marble"],
     },
     {
         src: "/img/marketplace/160882019.webp",
@@ -2143,6 +3584,24 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Gaming"],
     },
     {
+        src: "/img/marketplace/137243563.webp",
+        designId: 137243563,
+        name: "Comet",
+        tags: ["Comet"],
+    },
+    {
+        src: "/img/marketplace/309986383.webp",
+        designId: 309986383,
+        name: "SQUAD",
+        tags: ["Squad"],
+    },
+    {
+        src: "/img/marketplace/308199325.webp",
+        designId: 308199325,
+        name: "Just A Small Town Girl",
+        tags: ["Small town"],
+    },
+    {
         src: "/img/marketplace/127807016.webp",
         designId: 127807016,
         name: "Pixel art console",
@@ -2153,6 +3612,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 320377480,
         name: "Lion with crown",
         tags: ["Lion", "Crown"],
+    },
+    {
+        src: "/img/marketplace/325877136.webp",
+        designId: 325877136,
+        name: "Pug Pug Dog Pug Sunglasses Pug Gift",
+        tags: ["Pug"],
     },
     {
         src: "/img/marketplace/198925984.webp",
@@ -2167,6 +3632,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Butterfly"],
     },
     {
+        src: "/img/marketplace/336008761.webp",
+        designId: 336008761,
+        name: "Istanbul",
+        tags: ["Istanbul"],
+    },
+    {
         src: "/img/marketplace/327449766.webp",
         designId: 327449766,
         name: "Golf Ball",
@@ -2178,6 +3649,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         name: "Dagon (H. P. Lovecraft)",
         tags: ["Gaming"],
         backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/138238141.webp",
+        designId: 138238141,
+        name: "Rome",
+        tags: ["Rome"],
     },
     {
         src: "/img/marketplace/178607999.webp",
@@ -2204,6 +3681,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Geometric"],
     },
     {
+        src: "/img/marketplace/321971918.webp",
+        designId: 321971918,
+        name: "The bench and the tree in the fog",
+        tags: ["Fog"],
+    },
+    {
         src: "/img/marketplace/300787996.webp",
         designId: 300787996,
         name: "Volunteer Firefighter",
@@ -2220,6 +3703,18 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 339074881,
         name: "Elegant bonsai tree",
         tags: ["Bonsai"],
+    },
+    {
+        src: "/img/marketplace/345563595.webp",
+        designId: 345563595,
+        name: "Pony",
+        tags: ["Pony"],
+    },
+    {
+        src: "/img/marketplace/314944436.webp",
+        designId: 314944436,
+        name: "Ukuleles Vitage",
+        tags: ["Ukulele"],
     },
     {
         src: "/img/marketplace/331275720.webp",
@@ -2240,6 +3735,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Boho"],
     },
     {
+        src: "/img/marketplace/16796041.webp",
+        designId: 16796041,
+        name: "Magician",
+        tags: ["Magician"],
+    },
+    {
         src: "/img/marketplace/174822333.webp",
         designId: 174822333,
         name: "Chess Knight black",
@@ -2253,16 +3754,35 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         backgroundColor: "#666666",
     },
     {
+        src: "/img/marketplace/166585866.webp",
+        designId: 166585866,
+        name: "Hot Rod",
+        tags: ["Hot rod"],
+    },
+    {
         src: "/img/marketplace/325844892.webp",
         designId: 325844892,
         name: "Bad Witch",
         tags: ["Witch"],
     },
     {
+        src: "/img/marketplace/320715406.webp",
+        designId: 320715406,
+        name: "keep on DECONDITIONING - Human Design",
+        tags: ["Projector"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/178143300.webp",
         designId: 178143300,
         name: "Skull",
         tags: ["Skull"],
+    },
+    {
+        src: "/img/marketplace/147986600.webp",
+        designId: 147986600,
+        name: "Crying Clowns Club - White text",
+        tags: ["Clown"],
     },
     {
         src: "/img/marketplace/188185752.webp",
@@ -2277,6 +3797,27 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Cat"],
     },
     {
+        src: "/img/marketplace/336994038.webp",
+        designId: 336994038,
+        name: "The Answer is in the Mirror - Faith",
+        tags: ["Mirror"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/345905551.webp",
+        designId: 345905551,
+        name: "First day of school Spruch Start of school",
+        tags: ["First day of school"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/149838912.webp",
+        designId: 149838912,
+        name: "Dachshund hound dog Dachshund Dachshund dogs",
+        tags: ["Dachshund"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/136609277.webp",
         designId: 136609277,
         name: "Turn table",
@@ -2289,10 +3830,35 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Fire"],
     },
     {
+        src: "/img/marketplace/341828297.webp",
+        designId: 341828297,
+        name: "Banjo Banjo Banjo",
+        tags: ["Banjo"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/332539285.webp",
+        designId: 332539285,
+        name: "I Don't Sweat My Pores Cry - Chili Cook",
+        tags: ["Curry"],
+    },
+    {
+        src: "/img/marketplace/334004571.webp",
+        designId: 334004571,
+        name: "Bus Driver Bus Driver Bus Schuhlbus Gift",
+        tags: ["Bus driver"],
+    },
+    {
         src: "/img/marketplace/321050615.webp",
         designId: 321050615,
         name: "PixelArt Horse",
         tags: ["Pixel art", "Horse"],
+    },
+    {
+        src: "/img/marketplace/343905752.webp",
+        designId: 343905752,
+        name: "Mouse Cheese Mouse",
+        tags: ["Mouse"],
     },
     {
         src: "/img/marketplace/171982923.webp",
@@ -2305,6 +3871,18 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 335729293,
         name: "Peacock Blue Wheel",
         tags: ["Peacock"],
+    },
+    {
+        src: "/img/marketplace/163120990.webp",
+        designId: 163120990,
+        name: "magic wand star 1 01",
+        tags: ["Magic wand"],
+    },
+    {
+        src: "/img/marketplace/136677676.webp",
+        designId: 136677676,
+        name: "Halloween pumpkin",
+        tags: ["Halloween"],
     },
     {
         src: "/img/marketplace/157020471.webp",
@@ -2331,10 +3909,30 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Samurai"],
     },
     {
+        src: "/img/marketplace/329242895.webp",
+        designId: 329242895,
+        name: "Happy Ramadan - Arabic Calligraphy Ramadan Kareem",
+        tags: ["Ramadan"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/181998560.webp",
         designId: 181998560,
         name: "Ancient sun",
         tags: ["Sun"],
+    },
+    {
+        src: "/img/marketplace/341828397.webp",
+        designId: 341828397,
+        name: "Harmonica Harmonica Harmonica",
+        tags: ["Harmonica"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/156947306.webp",
+        designId: 156947306,
+        name: "Motorcyclist Biker Motorcycle Chopper Gift",
+        tags: ["Motorcycle club"],
     },
     {
         src: "/img/marketplace/315544589.webp",
@@ -2361,6 +3959,18 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Horse"],
     },
     {
+        src: "/img/marketplace/313277614.webp",
+        designId: 313277614,
+        name: "Baroque Aesthetic Heart Dark Academia",
+        tags: ["Baroque"],
+    },
+    {
+        src: "/img/marketplace/304274469.webp",
+        designId: 304274469,
+        name: "Truck Driver Truck Driver Truck Driver Trucker",
+        tags: ["Truck driver"],
+    },
+    {
         src: "/img/marketplace/147772637.webp",
         designId: 147772637,
         name: "Turtle",
@@ -2373,11 +3983,79 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Vinyl", "Music"],
     },
     {
+        src: "/img/marketplace/357993970.webp",
+        designId: 357993970,
+        name: "telephone",
+        tags: ["Telephone"],
+    },
+    {
+        src: "/img/marketplace/195047192.webp",
+        designId: 195047192,
+        name: "Brazil",
+        tags: ["Brazil"],
+    },
+    {
+        src: "/img/marketplace/148906889.webp",
+        designId: 148906889,
+        name: "I LOVE NACHOS",
+        tags: ["Nachos"],
+    },
+    {
+        src: "/img/marketplace/169365589.webp",
+        designId: 169365589,
+        name: "Black diamond shape",
+        tags: ["Diamond"],
+    },
+    {
+        src: "/img/marketplace/190709629.webp",
+        designId: 190709629,
+        name: "BMX",
+        tags: ["Bmx"],
+    },
+    {
+        src: "/img/marketplace/345856163.webp",
+        designId: 345856163,
+        name: "Western Rider Rodeo Only Require Cowgirls Rodeo",
+        tags: ["Rodeo"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/338161859.webp",
         designId: 338161859,
         name: "Yellow and black lightning",
         tags: ["Lightning"],
         backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/361094959.webp",
+        designId: 361094959,
+        name: "Red and Cream Moth with Ribbon Wings",
+        tags: ["Tattoo flash"],
+    },
+    {
+        src: "/img/marketplace/345612997.webp",
+        designId: 345612997,
+        name: "Coat of arms of the red griffin",
+        tags: ["Griffin"],
+    },
+    {
+        src: "/img/marketplace/337108539.webp",
+        designId: 337108539,
+        name: "Florist Garden",
+        tags: ["Florist"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/345997324.webp",
+        designId: 345997324,
+        name: "Biology Genetics",
+        tags: ["Biology"],
+    },
+    {
+        src: "/img/marketplace/309626542.webp",
+        designId: 309626542,
+        name: "Submarine Retro",
+        tags: ["Submarine"],
     },
     {
         src: "/img/marketplace/328214876.webp",
@@ -2392,10 +4070,23 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["City skyline"],
     },
     {
+        src: "/img/marketplace/333666793.webp",
+        designId: 333666793,
+        name: "Soccer Logo Shield Team",
+        tags: ["Shield"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/142826658.png",
         designId: 142826658,
         name: "Camel",
         tags: ["Horse"],
+    },
+    {
+        src: "/img/marketplace/319727347.webp",
+        designId: 319727347,
+        name: "Satellite Truck Driver Normal Driver But Cooler",
+        tags: ["Satellite"],
     },
     {
         src: "/img/marketplace/345817510.webp",
@@ -2417,10 +4108,30 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Kawaii"],
     },
     {
+        src: "/img/marketplace/348480007.webp",
+        designId: 348480007,
+        name: "Love Goth Girls! Gothic Aesthetic Goth Mommy",
+        tags: ["Goth"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/336625473.webp",
         designId: 336625473,
         name: "Floristry Botanical",
         tags: ["Botanical"],
+    },
+    {
+        src: "/img/marketplace/182225341.webp",
+        designId: 182225341,
+        name: "Good vibes only",
+        tags: ["Good vibes only"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/16646518.webp",
+        designId: 16646518,
+        name: "Gestreifte Krawatte",
+        tags: ["Tie"],
     },
     {
         src: "/img/marketplace/343626962.webp",
@@ -2435,16 +4146,52 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Fox"],
     },
     {
+        src: "/img/marketplace/141401141.webp",
+        designId: 141401141,
+        name: "Police car t shirt",
+        tags: ["Police car"],
+    },
+    {
         src: "/img/marketplace/153389468.webp",
         designId: 153389468,
         name: "Island",
         tags: ["Island"],
     },
     {
+        src: "/img/marketplace/350297420.webp",
+        designId: 350297420,
+        name: "Croissant Coffee",
+        tags: ["Croissant"],
+    },
+    {
+        src: "/img/marketplace/331979175.webp",
+        designId: 331979175,
+        name: "Dappled Dawn",
+        tags: ["Savanna"],
+    },
+    {
+        src: "/img/marketplace/197763928.webp",
+        designId: 197763928,
+        name: "Sydney",
+        tags: ["Sydney"],
+    },
+    {
         src: "/img/marketplace/179483262.webp",
         designId: 179483262,
         name: "Boho dream catcher",
         tags: ["Boho"],
+    },
+    {
+        src: "/img/marketplace/313665799.webp",
+        designId: 313665799,
+        name: "Vintage Thanksgiving, Happy Thanksgiving",
+        tags: ["Thanksgiving"],
+    },
+    {
+        src: "/img/marketplace/16646546.webp",
+        designId: 16646546,
+        name: "Smartphone Piktogramm",
+        tags: ["Smartphone"],
     },
     {
         src: "/img/marketplace/337953056.webp",
@@ -2495,6 +4242,31 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Sun"],
     },
     {
+        src: "/img/marketplace/315119891.webp",
+        designId: 315119891,
+        name: "Peru Saying",
+        tags: ["Peru"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/320966131.webp",
+        designId: 320966131,
+        name: "Grim Reaper Dog",
+        tags: ["Grim reaper"],
+    },
+    {
+        src: "/img/marketplace/333787935.webp",
+        designId: 333787935,
+        name: "Chocolate Chocolate",
+        tags: ["Chocolate"],
+    },
+    {
+        src: "/img/marketplace/350454498.webp",
+        designId: 350454498,
+        name: "Sparrows Sparrow",
+        tags: ["Sparrow"],
+    },
+    {
         src: "/img/marketplace/191997573.webp",
         designId: 191997573,
         name: "Volcano",
@@ -2518,6 +4290,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 322163871,
         name: "Bee kind",
         tags: ["Bee"],
+    },
+    {
+        src: "/img/marketplace/343400910.webp",
+        designId: 343400910,
+        name: "Car Racing Racing Car Racing Car",
+        tags: ["Race car"],
     },
     {
         src: "/img/marketplace/317747571.webp",
@@ -2544,10 +4322,35 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Camping"],
     },
     {
+        src: "/img/marketplace/310774247.webp",
+        designId: 310774247,
+        name: "Glacier Souvenir Montana Mountains National Park",
+        tags: ["Glacier"],
+    },
+    {
         src: "/img/marketplace/328110130.webp",
         designId: 328110130,
         name: "FernTastic!",
         tags: ["Fern"],
+    },
+    {
+        src: "/img/marketplace/313325875.webp",
+        designId: 313325875,
+        name: "Captain Sailing Motorboat Captain",
+        tags: ["Captain"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/191268029.webp",
+        designId: 191268029,
+        name: "pride heart circle",
+        tags: ["Pride"],
+    },
+    {
+        src: "/img/marketplace/309883013.webp",
+        designId: 309883013,
+        name: "Speakers music symbol",
+        tags: ["Speaker"],
     },
     {
         src: "/img/marketplace/166408684.webp",
@@ -2574,10 +4377,34 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Vegetables"],
     },
     {
+        src: "/img/marketplace/11232592.webp",
+        designId: 11232592,
+        name: "fencing",
+        tags: ["Fencing"],
+    },
+    {
+        src: "/img/marketplace/302547672.webp",
+        designId: 302547672,
+        name: "New York Subway in Harlem",
+        tags: ["Subway"],
+    },
+    {
+        src: "/img/marketplace/142342476.webp",
+        designId: 142342476,
+        name: "candle",
+        tags: ["Party"],
+    },
+    {
         src: "/img/marketplace/196221931.png",
         designId: 196221931,
         name: "Illustration - Street Art",
         tags: ["Camping"],
+    },
+    {
+        src: "/img/marketplace/160742534.webp",
+        designId: 160742534,
+        name: "Cycling Cycling Cycling Retro",
+        tags: ["Cycling"],
     },
     {
         src: "/img/marketplace/327309069.webp",
@@ -2593,10 +4420,24 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         backgroundColor: "#666666",
     },
     {
+        src: "/img/marketplace/341478426.webp",
+        designId: 341478426,
+        name: "Camel Camel Camel",
+        tags: ["Camel"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/319994795.webp",
         designId: 319994795,
         name: "70s Design",
         tags: ["70s"],
+    },
+    {
+        src: "/img/marketplace/314480554.webp",
+        designId: 314480554,
+        name: "San Francisco",
+        tags: ["San francisco"],
+        backgroundColor: "#666666",
     },
     {
         src: "/img/marketplace/189466527.webp",
@@ -2616,6 +4457,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         name: "baby feet print",
         tags: ["Baby"],
         backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/331340295.webp",
+        designId: 331340295,
+        name: "Raspberry - Heart",
+        tags: ["Raspberry"],
     },
     {
         src: "/img/marketplace/348850112.webp",
@@ -2649,6 +4496,18 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Witch"],
     },
     {
+        src: "/img/marketplace/141312475.webp",
+        designId: 141312475,
+        name: "Husky Malamut Husky pack,",
+        tags: ["Husky"],
+    },
+    {
+        src: "/img/marketplace/339980863.webp",
+        designId: 339980863,
+        name: "Flute Flute Flute",
+        tags: ["Flute"],
+    },
+    {
         src: "/img/marketplace/143679254.png",
         designId: 143679254,
         name: "baby bottle loading2",
@@ -2667,10 +4526,48 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Motorbike"],
     },
     {
+        src: "/img/marketplace/150198666.webp",
+        designId: 150198666,
+        name: "Fun Frankenstein / Frankfurter costume | Men Women",
+        tags: ["Frankenstein"],
+    },
+    {
+        src: "/img/marketplace/180311598.webp",
+        designId: 180311598,
+        name: "Black crane",
+        tags: ["Crane bird"],
+    },
+    {
+        src: "/img/marketplace/317946049.webp",
+        designId: 317946049,
+        name: "Juggling juggler wheelchair",
+        tags: ["Juggler"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/327060503.webp",
         designId: 327060503,
         name: "Zodiac illustration",
         tags: ["Zodiac"],
+    },
+    {
+        src: "/img/marketplace/194470484.webp",
+        designId: 194470484,
+        name: "Blue Gold Art Deco Pattern",
+        tags: ["Art deco"],
+    },
+    {
+        src: "/img/marketplace/338384851.webp",
+        designId: 338384851,
+        name: "Paris Stamp Postcard NB",
+        tags: ["Postcard"],
+    },
+    {
+        src: "/img/marketplace/309791088.webp",
+        designId: 309791088,
+        name: "Survivor of a Family Reunion Family Team",
+        tags: ["Family reunion"],
+        backgroundColor: "#666666",
     },
     {
         src: "/img/marketplace/151640905.webp",
@@ -2697,6 +4594,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Cocktail"],
     },
     {
+        src: "/img/marketplace/188170342.webp",
+        designId: 188170342,
+        name: "Bitcoin B",
+        tags: ["Bitcoin"],
+    },
+    {
         src: "/img/marketplace/316717078.webp",
         designId: 316717078,
         name: "Tree of Life",
@@ -2721,16 +4624,41 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Fern"],
     },
     {
+        src: "/img/marketplace/359497244.webp",
+        designId: 359497244,
+        name: "Smoothie Blender",
+        tags: ["Smoothie"],
+    },
+    {
+        src: "/img/marketplace/157480943.webp",
+        designId: 157480943,
+        name: "horse riding",
+        tags: ["Cowboy"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/631538.png",
         designId: 631538,
         name: "Lion",
         tags: ["Lion"],
     },
     {
+        src: "/img/marketplace/332354061.webp",
+        designId: 332354061,
+        name: "Surreal alienation of a photomontage",
+        tags: ["Surrealism"],
+    },
+    {
         src: "/img/marketplace/328962184.webp",
         designId: 328962184,
         name: "Pizza Lover Kitchen Slice",
         tags: ["Pizza"],
+    },
+    {
+        src: "/img/marketplace/344566551.webp",
+        designId: 344566551,
+        name: "Hairdresser Hairdresser",
+        tags: ["Hairdresser"],
     },
     {
         src: "/img/marketplace/333323037.webp",
@@ -2794,6 +4722,19 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Pizza"],
     },
     {
+        src: "/img/marketplace/332408992.webp",
+        designId: 332408992,
+        name: "Tired Sleeping In Sleeping Pink",
+        tags: ["Sleep"],
+    },
+    {
+        src: "/img/marketplace/328657601.webp",
+        designId: 328657601,
+        name: "For Aurora",
+        tags: ["Aurora"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/327526047.png",
         designId: 327526047,
         name: "The Tiny Adventures - Funny Lion",
@@ -2818,6 +4759,19 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Hedgehog"],
     },
     {
+        src: "/img/marketplace/178140938.webp",
+        designId: 178140938,
+        name: "Billiards Billiards Heartbeat",
+        tags: ["Billiards"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/321119108.webp",
+        designId: 321119108,
+        name: "I'm Number One, a bike racing series",
+        tags: ["Number one"],
+    },
+    {
         src: "/img/marketplace/320247367.webp",
         designId: 320247367,
         name: "Angry bear's head",
@@ -2830,10 +4784,22 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Koala"],
     },
     {
+        src: "/img/marketplace/196964421.webp",
+        designId: 196964421,
+        name: "\"Engineer Arguing | Engineer\"",
+        tags: ["Engineer"],
+    },
+    {
         src: "/img/marketplace/16645198.png",
         designId: 16645198,
         name: "Fashion Wolf",
         tags: ["Wolf"],
+    },
+    {
+        src: "/img/marketplace/360001378.webp",
+        designId: 360001378,
+        name: "CD Collector Compact Disk Physical Medium",
+        tags: ["Cd"],
     },
     {
         src: "/img/marketplace/153227058.webp",
@@ -2854,6 +4820,13 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Elephant"],
     },
     {
+        src: "/img/marketplace/150382001.webp",
+        designId: 150382001,
+        name: "VEGAN",
+        tags: ["Vegan"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/135923120.webp",
         designId: 135923120,
         name: "Chartreux",
@@ -2871,6 +4844,18 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         name: "Claws",
         tags: ["Wolf"],
         backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/355639414.webp",
+        designId: 355639414,
+        name: "Carnival Costume Politician Carnival Carnival",
+        tags: ["Carnival"],
+    },
+    {
+        src: "/img/marketplace/149377514.webp",
+        designId: 149377514,
+        name: "Boss I'm the Boss",
+        tags: ["Boss"],
     },
     {
         src: "/img/marketplace/329745684.webp",
@@ -2910,16 +4895,47 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Wolf"],
     },
     {
+        src: "/img/marketplace/348732289.webp",
+        designId: 348732289,
+        name: "Coffee Addict – Without Coffee Without Me",
+        tags: ["Coffee addict"],
+    },
+    {
         src: "/img/marketplace/173748218.webp",
         designId: 173748218,
         name: "Knights Templar Crusader Motto",
         tags: ["Knight"],
     },
     {
+        src: "/img/marketplace/323901086.webp",
+        designId: 323901086,
+        name: "Nurse Nursing - Nurse Life",
+        tags: ["Nurse"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/340871361.webp",
         designId: 340871361,
         name: "Low Poly Bird",
         tags: ["Bird"],
+    },
+    {
+        src: "/img/marketplace/137180385.webp",
+        designId: 137180385,
+        name: "emblem",
+        tags: ["Compass"],
+    },
+    {
+        src: "/img/marketplace/164537585.webp",
+        designId: 164537585,
+        name: "onion",
+        tags: ["Onion"],
+    },
+    {
+        src: "/img/marketplace/179017055.webp",
+        designId: 179017055,
+        name: "Rowing Oars - Rowing Skulls Shirt",
+        tags: ["Rowing"],
     },
     {
         src: "/img/marketplace/330322243.webp",
@@ -2934,11 +4950,23 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Fox"],
     },
     {
+        src: "/img/marketplace/344578001.webp",
+        designId: 344578001,
+        name: "Kindergarten Kindergarten Profession Kindergarten Teacher",
+        tags: ["Kindergarten"],
+    },
+    {
         src: "/img/marketplace/159309596.webp",
         designId: 159309596,
         name: "Cloud",
         tags: ["Cloud"],
         backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/166673135.webp",
+        designId: 166673135,
+        name: "Geek",
+        tags: ["Geek"],
     },
     {
         src: "/img/marketplace/171016667.png",
@@ -2948,16 +4976,34 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         backgroundColor: "#666666",
     },
     {
+        src: "/img/marketplace/337458083.webp",
+        designId: 337458083,
+        name: "Blues Blues Blues",
+        tags: ["Blues"],
+    },
+    {
         src: "/img/marketplace/157051942.webp",
         designId: 157051942,
         name: "Stay cool graffiti gangster",
         tags: ["Graffiti"],
     },
     {
+        src: "/img/marketplace/350446404.webp",
+        designId: 350446404,
+        name: "Elegant high heels with a shiny finish",
+        tags: ["High heels"],
+    },
+    {
         src: "/img/marketplace/331873063.webp",
         designId: 331873063,
         name: "Botanical Botany",
         tags: ["Botanical"],
+    },
+    {
+        src: "/img/marketplace/316482479.webp",
+        designId: 316482479,
+        name: "lobster lobster lobster cook gift",
+        tags: ["Lobster"],
     },
     {
         src: "/img/marketplace/337567024.webp",
@@ -2996,10 +5042,36 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Fire", "Horse"],
     },
     {
+        src: "/img/marketplace/325247210.webp",
+        designId: 325247210,
+        name: "Confetti in the heart Unicorn Confetti Carnival Fool",
+        tags: ["Confetti"],
+    },
+    {
+        src: "/img/marketplace/314810921.webp",
+        designId: 314810921,
+        name: "Kiwi Is My Spirit Animal New Zealand Kiwi Bird",
+        tags: ["Kiwi bird"],
+    },
+    {
+        src: "/img/marketplace/150813095.webp",
+        designId: 150813095,
+        name: "Horse riding Horse riding Horse saying Funny sayings",
+        tags: ["Horse riding"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/331049876.webp",
         designId: 331049876,
         name: "Watermelon melon",
         tags: ["Watermelon"],
+    },
+    {
+        src: "/img/marketplace/345601798.webp",
+        designId: 345601798,
+        name: "The Aquarius Horoscope",
+        tags: ["Horoscope"],
+        backgroundColor: "#666666",
     },
     {
         src: "/img/marketplace/339254641.webp",
@@ -3008,10 +5080,53 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Tree"],
     },
     {
+        src: "/img/marketplace/11853143.webp",
+        designId: 11853143,
+        name: "Handbag - Line",
+        tags: ["Handbag"],
+    },
+    {
+        src: "/img/marketplace/345912933.webp",
+        designId: 345912933,
+        name: "Capricorn Finest Women Born As Capricorn",
+        tags: ["Capricorn"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/330738317.webp",
+        designId: 330738317,
+        name: "Mexican Food Burrito Burritos",
+        tags: ["Burrito"],
+    },
+    {
+        src: "/img/marketplace/178924139.webp",
+        designId: 178924139,
+        name: "Orca",
+        tags: ["Orca"],
+    },
+    {
+        src: "/img/marketplace/320652063.webp",
+        designId: 320652063,
+        name: "Old car in Seligman in Arizona, US Road 66",
+        tags: ["Route 66"],
+    },
+    {
+        src: "/img/marketplace/337326704.webp",
+        designId: 337326704,
+        name: "trophy",
+        tags: ["Trophy"],
+    },
+    {
         src: "/img/marketplace/324753803.webp",
         designId: 324753803,
         name: "Samurai Cat Ninja Katana",
         tags: ["Ninja"],
+    },
+    {
+        src: "/img/marketplace/337757302.webp",
+        designId: 337757302,
+        name: "Cyclist on Saturn",
+        tags: ["Saturn"],
     },
     {
         src: "/img/marketplace/16647062.png",
@@ -3027,6 +5142,18 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Comic"],
     },
     {
+        src: "/img/marketplace/157099444.webp",
+        designId: 157099444,
+        name: "Goa om",
+        tags: ["Om"],
+    },
+    {
+        src: "/img/marketplace/154445826.webp",
+        designId: 154445826,
+        name: "Microscope",
+        tags: ["Microscope"],
+    },
+    {
         src: "/img/marketplace/182280348.webp",
         designId: 182280348,
         name: "Skyline GTR R34 Illustration",
@@ -3037,6 +5164,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 336113824,
         name: "Sloth",
         tags: ["Sloth"],
+    },
+    {
+        src: "/img/marketplace/326988111.webp",
+        designId: 326988111,
+        name: "Lavender in a copper jug",
+        tags: ["Copper"],
     },
     {
         src: "/img/marketplace/322487389.webp",
@@ -3111,10 +5244,28 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Pineapple", "Rainbow"],
     },
     {
+        src: "/img/marketplace/171637925.webp",
+        designId: 171637925,
+        name: "puppy logo",
+        tags: ["Puppy"],
+    },
+    {
         src: "/img/marketplace/166231778.webp",
         designId: 166231778,
         name: "Panther",
         tags: ["Panther"],
+    },
+    {
+        src: "/img/marketplace/355228957.webp",
+        designId: 355228957,
+        name: "My One and All Heart of Love",
+        tags: ["Wood grain"],
+    },
+    {
+        src: "/img/marketplace/320982079.webp",
+        designId: 320982079,
+        name: "Red-eyed bull bull stocks stock market",
+        tags: ["Stock market"],
     },
     {
         src: "/img/marketplace/192686865.webp",
@@ -3129,6 +5280,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Circle"],
     },
     {
+        src: "/img/marketplace/361129148.webp",
+        designId: 361129148,
+        name: "Pancake Funny Pancake",
+        tags: ["Pancake"],
+    },
+    {
         src: "/img/marketplace/136038300.webp",
         designId: 136038300,
         name: "Flamingo",
@@ -3141,6 +5298,13 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Rose"],
     },
     {
+        src: "/img/marketplace/347484890.webp",
+        designId: 347484890,
+        name: "Emo Girl!",
+        tags: ["Emo"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/136850937.webp",
         designId: 136850937,
         name: "Vintage key",
@@ -3151,6 +5315,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 160747528,
         name: "Bicycle",
         tags: ["Bicycle"],
+    },
+    {
+        src: "/img/marketplace/327554478.webp",
+        designId: 327554478,
+        name: "EMPANADA DUMPLINGS",
+        tags: ["Dumplings"],
     },
     {
         src: "/img/marketplace/320971484.webp",
@@ -3166,10 +5336,29 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         backgroundColor: "#666666",
     },
     {
+        src: "/img/marketplace/319117809.webp",
+        designId: 319117809,
+        name: "Casino Jackpot Player Casino",
+        tags: ["Casino"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/143442262.webp",
         designId: 143442262,
         name: "Popcorn and Softdrink",
         tags: ["Cinema"],
+    },
+    {
+        src: "/img/marketplace/309282884.webp",
+        designId: 309282884,
+        name: "Storm Hunter Tornadoes Storm Chaser Gift",
+        tags: ["Storm"],
+    },
+    {
+        src: "/img/marketplace/324942631.webp",
+        designId: 324942631,
+        name: "Puffins Puffins Iceland Norway Gift",
+        tags: ["Puffin"],
     },
     {
         src: "/img/marketplace/337876364.webp",
@@ -3190,16 +5379,42 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Cherry"],
     },
     {
+        src: "/img/marketplace/314884873.webp",
+        designId: 314884873,
+        name: "Dublin Saying",
+        tags: ["Dublin"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/129500271.webp",
         designId: 129500271,
         name: "Sailing ship",
         tags: ["Ship"],
     },
     {
+        src: "/img/marketplace/337621312.webp",
+        designId: 337621312,
+        name: "Gecko Gecko Gecko",
+        tags: ["Gecko"],
+    },
+    {
+        src: "/img/marketplace/326127504.webp",
+        designId: 326127504,
+        name: "Dia de los Muortos - Day of the Dead",
+        tags: ["Day of the dead"],
+    },
+    {
         src: "/img/marketplace/135461518.png",
         designId: 135461518,
         name: "Teddy",
         tags: ["Bear"],
+    },
+    {
+        src: "/img/marketplace/167041942.webp",
+        designId: 167041942,
+        name: "Karaoke",
+        tags: ["Karaoke"],
+        backgroundColor: "#666666",
     },
     {
         src: "/img/marketplace/167476148.webp",
@@ -3214,6 +5429,20 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Retro sunset"],
     },
     {
+        src: "/img/marketplace/332072545.webp",
+        designId: 332072545,
+        name: "ATHENS, Athens, Greece, Greece",
+        tags: ["Athens"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/198776051.webp",
+        designId: 198776051,
+        name: "Mental Health Mental Health Gift",
+        tags: ["Mental health"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/327630436.webp",
         designId: 327630436,
         name: "Book Reading Gift Books",
@@ -3224,6 +5453,33 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 198467792,
         name: "Lunar Phases",
         tags: ["Moon"],
+    },
+    {
+        src: "/img/marketplace/319155117.webp",
+        designId: 319155117,
+        name: "Sagittarius Kings Are Born As Sagittarius",
+        tags: ["Sagittarius"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/173016417.webp",
+        designId: 173016417,
+        name: "alarm clock",
+        tags: ["Alarm clock"],
+    },
+    {
+        src: "/img/marketplace/336613771.webp",
+        designId: 336613771,
+        name: "Triathlon Triathlon Triathlon",
+        tags: ["Triathlon"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/322275733.webp",
+        designId: 322275733,
+        name: "Libra My Girlfriend Is A Crazy Libra",
+        tags: ["Libra"],
+        backgroundColor: "#666666",
     },
     {
         src: "/img/marketplace/315212363.webp",
@@ -3245,10 +5501,22 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Watermelon"],
     },
     {
+        src: "/img/marketplace/153176108.webp",
+        designId: 153176108,
+        name: "Christmas tree",
+        tags: ["Christmas tree"],
+    },
+    {
         src: "/img/marketplace/183692870.webp",
         designId: 183692870,
         name: "Forest forester lumberjack",
         tags: ["Forest"],
+    },
+    {
+        src: "/img/marketplace/350737931.webp",
+        designId: 350737931,
+        name: "Four-leaf clover",
+        tags: ["Four leaf clover"],
     },
     {
         src: "/img/marketplace/344472328.webp",
@@ -3269,16 +5537,41 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Peacock"],
     },
     {
+        src: "/img/marketplace/338306253.webp",
+        designId: 338306253,
+        name: "Egypt Ägypten Africa Afrika Cairo Kairo",
+        tags: ["Cairo"],
+    },
+    {
         src: "/img/marketplace/16647063.png",
         designId: 16647063,
         name: "Amerindian Symbol",
         tags: ["Symbol"],
     },
     {
+        src: "/img/marketplace/188121580.webp",
+        designId: 188121580,
+        name: "Architect Heartbeat Houses",
+        tags: ["Architect"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/322077391.webp",
         designId: 322077391,
         name: "Monstera Love",
         tags: ["Monstera"],
+    },
+    {
+        src: "/img/marketplace/151795764.webp",
+        designId: 151795764,
+        name: "Origami Kingfisher",
+        tags: ["Kingfisher"],
+    },
+    {
+        src: "/img/marketplace/159218114.webp",
+        designId: 159218114,
+        name: "Bowling Ball Bowling Bowling Bowling",
+        tags: ["Bowling"],
     },
     {
         src: "/img/marketplace/338045965.webp",
@@ -3317,10 +5610,23 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Yin yang"],
     },
     {
+        src: "/img/marketplace/352448902.webp",
+        designId: 352448902,
+        name: "Woodpecker Woodpecker",
+        tags: ["Woodpecker"],
+    },
+    {
         src: "/img/marketplace/151029260.webp",
         designId: 151029260,
         name: "Every day is an",
         tags: ["Travel"],
+    },
+    {
+        src: "/img/marketplace/319346731.webp",
+        designId: 319346731,
+        name: "Tornadoes Are Calling Hurricane",
+        tags: ["Hurricane"],
+        backgroundColor: "#666666",
     },
     {
         src: "/img/marketplace/172457659.webp",
@@ -3348,6 +5654,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Football"],
     },
     {
+        src: "/img/marketplace/13841246.webp",
+        designId: 13841246,
+        name: "scotland",
+        tags: ["Scotland"],
+    },
+    {
         src: "/img/marketplace/337672234.webp",
         designId: 337672234,
         name: "Funny Chicken Hen Rooster",
@@ -3366,6 +5678,24 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Seahorse"],
     },
     {
+        src: "/img/marketplace/136871176.webp",
+        designId: 136871176,
+        name: "Hammer",
+        tags: ["Hammer"],
+    },
+    {
+        src: "/img/marketplace/143174162.webp",
+        designId: 143174162,
+        name: "cartoon grandma",
+        tags: ["Grandma"],
+    },
+    {
+        src: "/img/marketplace/170989661.webp",
+        designId: 170989661,
+        name: "Unicorn corn",
+        tags: ["Corn"],
+    },
+    {
         src: "/img/marketplace/343047648.webp",
         designId: 343047648,
         name: "Fox Foxes Planet",
@@ -3378,10 +5708,23 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Hiking"],
     },
     {
+        src: "/img/marketplace/149391870.webp",
+        designId: 149391870,
+        name: "sarcasm",
+        tags: ["Sarcasm"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/136038370.png",
         designId: 136038370,
         name: "ornament",
         tags: ["Line"],
+    },
+    {
+        src: "/img/marketplace/359996883.webp",
+        designId: 359996883,
+        name: "Lake Ontario The Great Lakes Always and Forever",
+        tags: ["Lake"],
     },
     {
         src: "/img/marketplace/321399423.webp",
@@ -3402,10 +5745,23 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Alien"],
     },
     {
+        src: "/img/marketplace/172411704.webp",
+        designId: 172411704,
+        name: "Leo Horoscope",
+        tags: ["Leo"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/340901738.webp",
         designId: 340901738,
         name: "Nomadic spirit",
         tags: ["Travel"],
+    },
+    {
+        src: "/img/marketplace/338337661.webp",
+        designId: 338337661,
+        name: "breakdance",
+        tags: ["Breakdance"],
     },
     {
         src: "/img/marketplace/321828296.webp",
@@ -3427,6 +5783,13 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Christmas"],
     },
     {
+        src: "/img/marketplace/327139127.webp",
+        designId: 327139127,
+        name: "Wishing I Was Stargazing Astronomy Stargazer",
+        tags: ["Stargazing"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/344125549.webp",
         designId: 344125549,
         name: "Cherry on Top",
@@ -3437,6 +5800,26 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 300189631,
         name: "Cup of tea",
         tags: ["Tea"],
+    },
+    {
+        src: "/img/marketplace/340629972.webp",
+        designId: 340629972,
+        name: "Best friends",
+        tags: ["Best friends"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/309753981.webp",
+        designId: 309753981,
+        name: "Caveman Cave Man Cave Caving Cave Hiking",
+        tags: ["Cave"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/157814047.webp",
+        designId: 157814047,
+        name: "Badminton Badminton Badminton Badminton",
+        tags: ["Badminton"],
     },
     {
         src: "/img/marketplace/327599068.webp",
@@ -3463,6 +5846,26 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Hawaii"],
     },
     {
+        src: "/img/marketplace/330015178.webp",
+        designId: 330015178,
+        name: "Fitness",
+        tags: ["Fitness"],
+    },
+    {
+        src: "/img/marketplace/316275173.webp",
+        designId: 316275173,
+        name: "Butcher Butcher Butcher",
+        tags: ["Butcher"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/161025658.webp",
+        designId: 161025658,
+        name: "Sushi Sushi Sushi",
+        tags: ["Sushi"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/325008826.webp",
         designId: 325008826,
         name: "Deer Geometric",
@@ -3473,6 +5876,18 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 302794327,
         name: "Snowboard Snowboarding Snowboarder Winter",
         tags: ["Snowboard"],
+    },
+    {
+        src: "/img/marketplace/340951304.webp",
+        designId: 340951304,
+        name: "Poker Poker Poker",
+        tags: ["Poker"],
+    },
+    {
+        src: "/img/marketplace/331723526.webp",
+        designId: 331723526,
+        name: "Backpack Backpacking Hiking",
+        tags: ["Backpack"],
     },
     {
         src: "/img/marketplace/327824512.webp",
@@ -3493,10 +5908,28 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Team"],
     },
     {
+        src: "/img/marketplace/350834734.webp",
+        designId: 350834734,
+        name: "Shrimp",
+        tags: ["Shrimp"],
+    },
+    {
         src: "/img/marketplace/181297257.webp",
         designId: 181297257,
         name: "City skyline",
         tags: ["City skyline"],
+    },
+    {
+        src: "/img/marketplace/179531110.webp",
+        designId: 179531110,
+        name: "Acoustic guitar",
+        tags: ["Guitar"],
+    },
+    {
+        src: "/img/marketplace/333770813.webp",
+        designId: 333770813,
+        name: "Hunting Hunting Hunting",
+        tags: ["Hunting"],
     },
     {
         src: "/img/marketplace/345917248.webp",
@@ -3515,6 +5948,13 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 328373538,
         name: "Sun and waves",
         tags: ["Sun"],
+    },
+    {
+        src: "/img/marketplace/348102760.webp",
+        designId: 348102760,
+        name: "Kraken in gas mask",
+        tags: ["Kraken"],
+        backgroundColor: "#666666",
     },
     {
         src: "/img/marketplace/136609126.webp",
@@ -3536,6 +5976,13 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Pencil"],
     },
     {
+        src: "/img/marketplace/314674874.webp",
+        designId: 314674874,
+        name: "The cello is the bacon of music cellist cello",
+        tags: ["Cello"],
+        backgroundColor: "#666666",
+    },
+    {
         src: "/img/marketplace/190299884.webp",
         designId: 190299884,
         name: "Rainbow LGBT",
@@ -3552,6 +5999,13 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 135714859,
         name: "Swallow",
         tags: ["Bird"],
+    },
+    {
+        src: "/img/marketplace/339253477.webp",
+        designId: 339253477,
+        name: "Plumber Plumber Plumber",
+        tags: ["Plumber"],
+        backgroundColor: "#666666",
     },
     {
         src: "/img/marketplace/360128206.webp",
@@ -3590,6 +6044,18 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Car"],
     },
     {
+        src: "/img/marketplace/360245987.webp",
+        designId: 360245987,
+        name: "Prairie Wildlife Native Prairie",
+        tags: ["Prairie"],
+    },
+    {
+        src: "/img/marketplace/174375151.webp",
+        designId: 174375151,
+        name: "hawk",
+        tags: ["Hawk"],
+    },
+    {
         src: "/img/marketplace/337043609.webp",
         designId: 337043609,
         name: "Peony",
@@ -3603,10 +6069,29 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         backgroundColor: "#666666",
     },
     {
+        src: "/img/marketplace/309899873.webp",
+        designId: 309899873,
+        name: "Dad Joke Papa Joke Father Jokes",
+        tags: ["Dad joke"],
+    },
+    {
         src: "/img/marketplace/344204931.webp",
         designId: 344204931,
         name: "Baby Giraffe",
         tags: ["Giraffe", "Baby"],
+    },
+    {
+        src: "/img/marketplace/325459940.webp",
+        designId: 325459940,
+        name: "Copenhagen heartbeat",
+        tags: ["Copenhagen"],
+        backgroundColor: "#666666",
+    },
+    {
+        src: "/img/marketplace/351075047.webp",
+        designId: 351075047,
+        name: "Powered by Potions",
+        tags: ["Potion"],
     },
     {
         src: "/img/marketplace/330827539.webp",
@@ -3633,6 +6118,12 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         tags: ["Swan", "Symbol"],
     },
     {
+        src: "/img/marketplace/337358299.webp",
+        designId: 337358299,
+        name: "Ferret Ferret Ferret",
+        tags: ["Ferret"],
+    },
+    {
         src: "/img/marketplace/174529298.webp",
         designId: 174529298,
         name: "Fox",
@@ -3643,6 +6134,18 @@ export const MARKETPLACE_DESIGNS: MarketplaceDesign[] = [
         designId: 331945708,
         name: "Aztec Jaguar Warrior Culture",
         tags: ["Aztec"],
+    },
+    {
+        src: "/img/marketplace/360853365.webp",
+        designId: 360853365,
+        name: "medal",
+        tags: ["Medal"],
+    },
+    {
+        src: "/img/marketplace/340749780.webp",
+        designId: 340749780,
+        name: "Werewolf",
+        tags: ["Werewolf"],
     },
     {
         src: "/img/marketplace/320110448.webp",
