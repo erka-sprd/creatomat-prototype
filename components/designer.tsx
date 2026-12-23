@@ -39,6 +39,7 @@ import { AI_MAX_PRINT_AREA_FRACTION, isAiImage } from "@/lib/graphics-library"
 import { printMaxWidthMm, uploadPixelWidth } from "@/lib/print-quality"
 import {
   COMPLEX_GRAPHIC_SRCS,
+  EMBROIDERY_ISSUE_FLOW,
   EMBROIDERY_MIN_BOUNCE_MS,
   EMBROIDERY_MIN_BOUNCE_SCALE,
   EMBROIDERY_MIN_LOADER_MS,
@@ -95,6 +96,7 @@ import VolumeDiscountPopoverContent from "@/components/volume-discount-popover-c
 import MobileActionHeader from "@/components/mobile/mobile-action-header"
 import MobileColorDrawer from "@/components/mobile/mobile-color-drawer"
 import MobileDrawer from "@/components/mobile/mobile-drawer"
+import { EmbroideryInstructions } from "@/components/embroidery-instructions"
 import { EmbroiderySolutions } from "@/components/embroidery-solutions"
 import SoldOutStrike from "@/components/sold-out-strike"
 import MobileDock from "@/components/mobile/mobile-dock"
@@ -5998,6 +6000,10 @@ export default function Designer({
   // out: switching to standard print, which drops the warning with the
   // embroidery.
   const designIssueWarning = thinLineShown && !designCheckPending ? designIssue : null
+  // Which version of the issue's way out is on (EMBROIDERY_ISSUE_FLOW): with
+  // the instructions, the trash says "Remove" while the warning is up.
+  const issueInstructions = EMBROIDERY_ISSUE_FLOW === "instructions"
+  const trashLabelled = issueInstructions && designIssueWarning !== null
   // What the bottom dock shows (merged designer, desktop): a design issue, or
   // the size — too large, or a good size again — never both, as an issue
   // mutes the size.
@@ -7948,7 +7954,7 @@ export default function Designer({
                       <button
                         ref={trashButtonRef}
                         type="button"
-                        aria-label="Delete object"
+                        aria-label={trashLabelled ? "Remove" : "Delete object"}
                         onPointerDown={e => e.stopPropagation()}
                         onClick={e => {
                           e.stopPropagation()
@@ -7965,17 +7971,22 @@ export default function Designer({
                         }}
                         style={{
                           transform: trashTransform(trashPos),
-                          width: TRASH_BUTTON_SIZE,
+                          // Labelled, it's as wide as its text, on the same centre.
+                          width: trashLabelled ? "max-content" : TRASH_BUTTON_SIZE,
                           height: TRASH_BUTTON_SIZE,
                         }}
-                        // Warning orange while a thin-line / too-complex warning shows.
+                        // Always red — bar the earlier "See solutions" version,
+                        // warning orange while a design-issue warning shows.
                         className={`absolute top-0 left-0 z-[1] ${TRASH_BUTTON_CLASS} ${
-                          thinLineShown
+                          thinLineShown && !issueInstructions
                             ? "border-[#EA580C] text-[#EA580C] hover:bg-[#FFF7ED]"
                             : "border-[#d01c00] text-[#d01c00] hover:bg-[#ffebeb]"
-                        }`}
+                        } ${trashLabelled ? "gap-1 pr-2.5 pl-2" : ""}`}
                       >
                         <TrashIcon />
+                        {trashLabelled && (
+                          <span className="text-xs leading-none font-semibold">Remove</span>
+                        )}
                       </button>,
                       canvasSectionEl
                     )}
@@ -8398,6 +8409,7 @@ export default function Designer({
               </>
             )}
             <ThinLineHelpPopover
+              instructions={issueInstructions}
               issue={designIssue ?? "thin-line"}
               // A phone gets the same solutions in a bottom drawer instead
               // (MobileDrawer, beside the other mobile sheets).
@@ -8505,6 +8517,7 @@ export default function Designer({
                 combination={isCombination}
                 shakeSignal={embroideryShakeSignal}
                 onSeeOptions={toggleThinLineHelp}
+                onSwitchToPrint={issueInstructions ? switchToStandardPrint : undefined}
                 onFitToSize={
                   dockedWarning === "print-too-large" ? fitToPrintSize : fitDesignToBestSize
                 }
@@ -10967,18 +10980,26 @@ export default function Designer({
         onOpenChange={open => {
           if (!open) closeThinLineHelp()
         }}
-        title="Solutions"
+        title={issueInstructions ? "Instructions" : "Solutions"}
       >
         <div className="px-4 pt-1 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-          <EmbroiderySolutions
-            inDrawer
-            issue={designIssue ?? "thin-line"}
-            designSrc={visibleGraphicElements.find(g => g.id === issueGraphicId)?.src ?? null}
-            printSavingLabel={printSavingLabel}
-            onClose={closeThinLineHelp}
-            onSimplifyWithAI={simplifyWithAI}
-            onSwitchToPrint={switchToStandardPrint}
-          />
+          {issueInstructions ? (
+            <EmbroideryInstructions
+              inDrawer
+              issue={designIssue ?? "thin-line"}
+              onClose={closeThinLineHelp}
+            />
+          ) : (
+            <EmbroiderySolutions
+              inDrawer
+              issue={designIssue ?? "thin-line"}
+              designSrc={visibleGraphicElements.find(g => g.id === issueGraphicId)?.src ?? null}
+              printSavingLabel={printSavingLabel}
+              onClose={closeThinLineHelp}
+              onSimplifyWithAI={simplifyWithAI}
+              onSwitchToPrint={switchToStandardPrint}
+            />
+          )}
         </div>
       </MobileDrawer>
       <MobileColorDrawer

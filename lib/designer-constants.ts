@@ -30,6 +30,14 @@ export const ZOOM_ICON_PATH = {
     "M15.8333 9.16663C16.2935 9.16663 16.6666 9.53972 16.6666 9.99996C16.6666 10.4273 16.3449 10.7795 15.9305 10.8277L15.8333 10.8333H4.16665C3.70641 10.8333 3.33331 10.4602 3.33331 9.99996C3.33331 9.5726 3.65501 9.22037 4.06946 9.17223L4.16665 9.16663H15.8333Z",
 } as const
 
+// What a design-issue warning (thin lines / too complex) offers. Change this
+// one word to go back to the earlier version:
+// "instructions" — "See instructions" and "Switch to standard print" on the
+//   warning, and "Remove" beside the trash icon.
+// "solutions" — "See solutions": the popover with Fix / Simplify with AI and
+//   Switch to print, and what follows from them.
+export const EMBROIDERY_ISSUE_FLOW = "instructions" as "instructions" | "solutions"
+
 // Floating delete button above the selected object — port of create-omat's
 // TrashCanPlugin (28px circle, 20px gap from the object's screen bounding box).
 export const TRASH_BUTTON_SIZE = 28

@@ -10,6 +10,7 @@ import {
 } from "react"
 import { createPortal } from "react-dom"
 
+import { EmbroideryInstructions } from "@/components/embroidery-instructions"
 import { EmbroiderySolutions } from "@/components/embroidery-solutions"
 import { KitButton } from "@/components/kit-button"
 import {
@@ -632,9 +633,12 @@ export function EmbroideryIssueDock({
   combination = false,
   concealed = false,
   onUploadLarger,
+  onSwitchToPrint,
 }: {
   status: EmbroiderySizeStatus | null
   onSeeOptions: () => void
+  /** See SizeBadgePill. */
+  onSwitchToPrint?: () => void
   onFitToSize?: () => void
   /** Print too large: the primary "Upload larger" beside "Fit to good size". */
   onUploadLarger?: () => void
@@ -667,6 +671,7 @@ export function EmbroideryIssueDock({
           onFitToSize={onFitToSize}
           docked
           onUploadLarger={onUploadLarger}
+          onSwitchToPrint={onSwitchToPrint}
           label={
             combination && shownStatus === "too-large"
               ? "Combination of designs too large for embroidery"
@@ -842,6 +847,7 @@ export function SizeBadgePill({
   label,
   docked = false,
   onUploadLarger,
+  onSwitchToPrint,
 }: {
   status: EmbroiderySizeStatus
   hidden?: boolean
@@ -857,12 +863,19 @@ export function SizeBadgePill({
   docked?: boolean
   /** Print too large: the primary "Upload larger" beside the fit button. */
   onUploadLarger?: () => void
+  /**
+   * A design issue offers "Switch to standard print" right here, beside "See
+   * instructions" — in place of the lone "See solutions" without it
+   * (EMBROIDERY_ISSUE_FLOW).
+   */
+  onSwitchToPrint?: () => void
 }) {
   const badge = SIZE_BADGE[status]
   const uploadLarger = status === "print-too-large" ? onUploadLarger : undefined
+  const switchToPrint = isDesignIssue(status) ? onSwitchToPrint : undefined
   const action =
     isDesignIssue(status) && onSeeOptions
-      ? { label: "See solutions", onClick: onSeeOptions }
+      ? { label: switchToPrint ? "See instructions" : "See solutions", onClick: onSeeOptions }
       : status === "too-large" && onFitToSize
         ? { label: "Fit to best size", onClick: onFitToSize }
         : status === "print-too-large" && onFitToSize
@@ -922,7 +935,11 @@ export function SizeBadgePill({
             <div
               className={
                 "mt-4 flex gap-2 " +
-                (uploadLarger ? "max-dlg:w-full max-dlg:flex-col-reverse max-dlg:[&>button]:w-full" : "")
+                (uploadLarger
+                  ? "max-dlg:w-full max-dlg:flex-col-reverse max-dlg:[&>button]:w-full"
+                  : switchToPrint
+                    ? "max-dlg:w-full max-dlg:flex-col max-dlg:[&>button]:w-full"
+                    : "")
               }
             >
               <KitButton
@@ -937,6 +954,19 @@ export function SizeBadgePill({
               >
                 {actionLabel}
               </KitButton>
+              {switchToPrint && (
+                <KitButton
+                  variant="ghost"
+                  onClick={switchToPrint}
+                  tabIndex={hidden ? -1 : 0}
+                  className={
+                    "whitespace-nowrap transition-colors " +
+                    (hidden ? "pointer-events-none" : "pointer-events-auto")
+                  }
+                >
+                  Switch to standard print
+                </KitButton>
+              )}
               {uploadLarger && (
                 <KitButton
                   variant="primary"
@@ -961,6 +991,7 @@ export function SizeBadgePill({
 // Popover layout: as wide as fits up to POPOVER_WIDTH_PX, CANVAS_INSET_PX
 // inside the canvas.
 const POPOVER_WIDTH_PX = 640
+const INSTRUCTIONS_WIDTH_PX = 400
 const CANVAS_INSET_PX = 16
 const POPOVER_SLIDE_MS = 300
 
@@ -984,7 +1015,10 @@ export function ThinLineHelpPopover({
   printSavingLabel,
   onSimplifyWithAI,
   onSwitchToPrint,
+  instructions = false,
 }: {
+  /** Holds the instructions (EmbroideryInstructions) instead of the solutions. */
+  instructions?: boolean
   open: boolean
   issue: EmbroideryDesignIssue
   onClose: () => void
@@ -1076,7 +1110,13 @@ export function ThinLineHelpPopover({
   // scrolls when that is short.
   const { canvas, docked } = anchor
   const canvasWidth = canvas.right - canvas.left
-  const width = Math.max(0, Math.min(POPOVER_WIDTH_PX, canvasWidth - 2 * CANVAS_INSET_PX))
+  const width = Math.max(
+    0,
+    Math.min(
+      instructions ? INSTRUCTIONS_WIDTH_PX : POPOVER_WIDTH_PX,
+      canvasWidth - 2 * CANVAS_INSET_PX
+    )
+  )
   const naturalLeft = anchor.centerX - width / 2
   const left = Math.min(
     Math.max(naturalLeft, canvas.left + CANVAS_INSET_PX),
@@ -1093,7 +1133,7 @@ export function ThinLineHelpPopover({
     <div className="fixed inset-0 z-[60]" data-thin-line-help-layer="true" onClick={onClose}>
       <div
         role="dialog"
-        aria-label="Solutions"
+        aria-label={instructions ? "Instructions" : "Solutions"}
         onClick={e => e.stopPropagation()}
         className={`absolute flex flex-col overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-xl transition-[translate,opacity] duration-300 ease-out ${
           entered
@@ -1109,14 +1149,18 @@ export function ThinLineHelpPopover({
           ...(docked ? { bottom: window.innerHeight - anchor.bottom } : { top: anchor.top }),
         }}
       >
-        <EmbroiderySolutions
-          issue={issue}
-          designSrc={designSrc}
-          printSavingLabel={printSavingLabel}
-          onClose={onClose}
-          onSimplifyWithAI={onSimplifyWithAI}
-          onSwitchToPrint={onSwitchToPrint}
-        />
+        {instructions ? (
+          <EmbroideryInstructions issue={issue} onClose={onClose} />
+        ) : (
+          <EmbroiderySolutions
+            issue={issue}
+            designSrc={designSrc}
+            printSavingLabel={printSavingLabel}
+            onClose={onClose}
+            onSimplifyWithAI={onSimplifyWithAI}
+            onSwitchToPrint={onSwitchToPrint}
+          />
+        )}
       </div>
     </div>,
     document.body
