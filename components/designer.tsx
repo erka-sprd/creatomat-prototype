@@ -264,6 +264,10 @@ const isTypingTarget = (target: EventTarget | null) => {
 // lands in the same print area — same offset the duplicate action uses.
 const PASTE_OFFSET_PCT = 5
 
+// The delete button's place, from its centre and top (see trashPos).
+const trashTransform = ({ x, top }: { x: number; top: number }) =>
+  `translate(${x.toFixed(2)}px, ${top.toFixed(2)}px) translateX(-50%)`
+
 // The floating delete button's glyph (its size, gap and look: TRASH_* in
 // lib/designer-constants.ts).
 export function TrashIcon() {
@@ -526,6 +530,9 @@ export default function Designer({
   // the canvas drops its zoom-1 bottom inset at once, not when the zoom lands.
   const [zoomGesture, setZoomGesture] = useState(false)
   const canvasScrollRef = useRef<HTMLDivElement>(null)
+  // Puts the trash button back over its object (see trashPos). The pinch
+  // below moves the canvas without a render, so it calls this itself.
+  const placeTrashRef = useRef<(() => void) | null>(null)
   // Live mirror of zoom so the +/- easing can read the current value.
   const zoomRef = useRef(zoom)
   useEffect(() => {
@@ -644,6 +651,7 @@ export default function Designer({
       w.style.transition = easing ? `transform ${ZOOM_INSET_EASE_MS}ms ease-out` : "none"
       w.style.transformOrigin = "0 0"
       w.style.transform = `translate(${dx}px, ${dy}px) scale(${s})`
+      placeTrashRef.current?.()
     }
 
     const commit = () => {
@@ -681,6 +689,8 @@ export default function Designer({
       void el.offsetWidth
       el.style.transition = ""
       if (w) w.style.transition = savedTransition
+      // The flush placed the trash with the transform still on.
+      placeTrashRef.current?.()
       pinchAnchorRef.current = null
     }
 
@@ -2084,7 +2094,12 @@ export default function Designer({
   // drag/resize/rotate is in progress (it reappears, repositioned, on release),
   // and flipped below the object when it is rotated upside down so it never
   // sits under the rotate handle's arc.
-  const [trashPos, setTrashPos] = useState<{ left: number; top: number } | null>(null)
+  // `x` is the button's centre. The state mounts it in place; from then on it
+  // follows its object every frame, written straight to the element — like
+  // create-omat's, which moves with every camera change — so it stays put over
+  // the design through any zoom, pan or easing without re-rendering.
+  const [trashPos, setTrashPos] = useState<{ x: number; top: number } | null>(null)
+  const trashButtonRef = useRef<HTMLButtonElement>(null)
   // Also while "Creating preview" runs, when nothing can be selected: placed
   // over the whole design exactly as over a selected object — over the one
   // object of a lone design, over the box round all of them otherwise — and
@@ -2147,41 +2162,47 @@ export default function Designer({
     // Rotation is stored -180..180, so this matches the plugin's
     // |deg| in (90, 270) upside-down window.
     const upsideDown = Math.abs(rotation) > 90 && Math.abs(rotation) < 270
-    const place = () => {
+    const measure = () => {
       // getBoundingClientRect is the rotated on-screen box — the same thing the
       // plugin reads via getScreenSpaceBoundingBoxXYWH. The button sits inside
       // the canvas section (absolute), so the rect is taken relative to it;
       // both rects are read against the same viewport, so the phone keyboard's
       // visual-viewport shift cancels out.
       const section = canvasSectionRef.current
-      if (!section) return
+      if (!section || nodes.some(n => !n.isConnected)) return null
       const rect = nodeRect()
       const sec = section.getBoundingClientRect()
-      setTrashPos({
-        left: rect.left + rect.width / 2 - TRASH_BUTTON_SIZE / 2 - sec.left,
+      return {
+        x: rect.left + rect.width / 2 - sec.left,
         top:
           (upsideDown
             ? rect.bottom + TRASH_OFFSET
             : rect.top - TRASH_OFFSET - TRASH_BUTTON_SIZE) - sec.top,
-      })
+      }
     }
+    const place = () => {
+      const pos = measure()
+      const button = trashButtonRef.current
+      if (!pos || !button) return
+      const transform = trashTransform(pos)
+      if (button.style.transform !== transform) button.style.transform = transform
+    }
+    const start = measure()
+    if (start) setTrashPos(start)
     place()
 
-    // The object can move on screen without a re-render — the phone keyboard
-    // shifts the viewport on every open and close, and the canvas scrolls
-    // beneath — leaving the button stranded above a text that has since moved. visualViewport is the only thing that reports that
-    // on iOS; resize and capture-phase scroll cover the rest (rotation, the
-    // canvas scrolling beneath).
-    const vv = window.visualViewport
-    window.addEventListener("resize", place)
-    window.addEventListener("scroll", place, true)
-    vv?.addEventListener("resize", place)
-    vv?.addEventListener("scroll", place)
+    // Every frame covers all that moves the object without a render: easings,
+    // the canvas scrolling, the phone keyboard shifting the viewport. The
+    // desktop pinch calls it too, right after its own move, so the two are
+    // never a frame apart.
+    placeTrashRef.current = place
+    let raf = requestAnimationFrame(function follow() {
+      place()
+      raf = requestAnimationFrame(follow)
+    })
     return () => {
-      window.removeEventListener("resize", place)
-      window.removeEventListener("scroll", place, true)
-      vv?.removeEventListener("resize", place)
-      vv?.removeEventListener("scroll", place)
+      cancelAnimationFrame(raf)
+      placeTrashRef.current = null
     }
   }, [
     selectedTextId,
@@ -7925,6 +7946,7 @@ export default function Designer({
                     canvasSectionEl &&
                     createPortal(
                       <button
+                        ref={trashButtonRef}
                         type="button"
                         aria-label="Delete object"
                         onPointerDown={e => e.stopPropagation()}
@@ -7942,7 +7964,7 @@ export default function Designer({
                           else deleteVisibleDesign()
                         }}
                         style={{
-                          transform: `translate(${trashPos.left}px, ${trashPos.top}px)`,
+                          transform: trashTransform(trashPos),
                           width: TRASH_BUTTON_SIZE,
                           height: TRASH_BUTTON_SIZE,
                         }}
