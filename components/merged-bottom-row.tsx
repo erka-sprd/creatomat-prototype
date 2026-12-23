@@ -936,6 +936,7 @@ export function TechniqueSwitcher({
   onChange,
   embroiderySupported,
   pinnedOpen = false,
+  scripted = false,
   confirmed = false,
   compact = false,
   alert,
@@ -955,6 +956,12 @@ export function TechniqueSwitcher({
   compact?: boolean
   /** Holds the menu open — for the handoff, which shows it without a click. */
   pinnedOpen?: boolean
+  /**
+   * Driven by a handoff's script: laid out in the page (as pinned) whether
+   * open or not, so the button stays mounted — and its technique change
+   * animates — as `pinnedOpen` and `alert` come and go.
+   */
+  scripted?: boolean
   /** A green tick in the technique icon's place — confirming a switch just made. */
   confirmed?: boolean
 }) {
@@ -1003,10 +1010,14 @@ export function TechniqueSwitcher({
   // Held open (the handoff), the menu is laid out in the page, 8px above the
   // pill, rather than floated in a portal — a floated menu is re-placed on
   // every scroll and visibly trails the pill.
-  if (pinnedOpen) {
+  if (pinnedOpen || scripted) {
     return (
       <div className="relative">
-        <div className={`absolute bottom-full left-0 z-[100] mb-2 ${menuClass}`}>{menuRows()}</div>
+        {open && (
+          <div className={`absolute bottom-full left-0 z-[100] mb-2 ${alert ? "" : menuClass}`}>
+            {alert ?? menuRows()}
+          </div>
+        )}
         <div className={box} style={{ padding: STRIP_PADDING_PX }}>
           {button}
         </div>

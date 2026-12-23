@@ -3,7 +3,7 @@
 /**
  * A scene's mobile version, around the canvas: the designer's own mobile
  * header, view dots and dock — the dock showing "Done" while a design is
- * selected, and making way, as the bottom row does on desktop, while a
+ * selected, the print technique switcher across from it, and making way, as the bottom row does on desktop, while a
  * message or loader takes its place (designer.tsx's mobileDockHidden) — the
  * Solutions in a bottom drawer (MobileDrawer's look) with the two solutions
  * stacked as rows, and a fingertip where desktop draws the cursor.
@@ -21,6 +21,7 @@ import { type EmbroideryDesignIssue } from "@/components/embroidery-label"
 import { SWAP_DELAY_MS } from "@/lib/embroidery-label"
 import { EmbroiderySolutions } from "@/components/embroidery-solutions"
 import type { SceneState } from "@/components/handoff/embroidery-scene"
+import { TechniqueSwitcher } from "@/components/merged-bottom-row"
 import MobileActionHeader from "@/components/mobile/mobile-action-header"
 import MobileDock from "@/components/mobile/mobile-dock"
 import MobileViewSwitcher from "@/components/mobile/mobile-view-switcher"
@@ -84,6 +85,18 @@ export function MobileChrome({
         onTemplatesClick={noop}
         onFinish={noop}
         onUnselect={noop}
+        // The designer's switcher beside Done, driven by the script: its menu
+        // opens with the desktop row's, and a switch plays on its face.
+        techniqueSwitcher={
+          <TechniqueSwitcher
+            scripted
+            compact
+            value={state.technique}
+            onChange={noop}
+            embroiderySupported
+            pinnedOpen={state.techniqueMenu}
+          />
+        }
         hidden={dockHidden}
         swapDelayMs={SWAP_DELAY_MS}
       />

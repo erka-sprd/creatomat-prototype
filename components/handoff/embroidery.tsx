@@ -345,7 +345,9 @@ export default function Embroidery() {
         title="Too large — size wins, nothing else runs"
         line="Past the hoop frame there's no preview and no check: the size message, at once"
       >
-        <SwitchOnScene product={product} />
+        <DeviceDemo scene="switch-on">
+          {device => <SwitchOnScene product={product} device={device} />}
+        </DeviceDemo>
       </Rule>
 
       <Rule

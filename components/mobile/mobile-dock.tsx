@@ -103,6 +103,43 @@ type MobileDockProps = {
     swapDelayMs?: number
 }
 
+/**
+ * The dock while a design is selected: Done on the right and, where the
+ * technique is the user's to switch, the switcher on its left. Done's row
+ * slides up as it fades in; the switcher waits, then rises after it
+ * (.dock-technique-in). Exported for the handoff, which shows the two alone.
+ */
+export function DockDoneRow({
+    techniqueSwitcher,
+    onUnselect,
+}: {
+    techniqueSwitcher?: ReactNode
+    onUnselect: () => void
+}) {
+    return (
+        <div
+            className={
+                "animate-in fade-in slide-in-from-bottom-4 flex h-[70px] items-center duration-200 " +
+                // px-[13px]: the 44px pills sit centred in the 70px row,
+                // 13px over its edge below — the same again at the sides,
+                // so their side gaps match the gap under them.
+                (techniqueSwitcher ? "w-full justify-between px-[13px]" : "")
+            }
+        >
+            {techniqueSwitcher && <div className="dock-technique-in">{techniqueSwitcher}</div>}
+            <button
+                type="button"
+                onClick={onUnselect}
+                className="inline-flex h-fit min-h-10 w-fit cursor-pointer items-center justify-center gap-2 rounded-3xl bg-black px-4 py-3 text-xs font-semibold text-white active:bg-black"
+                style={{ boxShadow: "0px 2px 4px 0px #25211F0D" }}
+            >
+                Done
+                <CheckIcon />
+            </button>
+        </div>
+    )
+}
+
 function DockItem({
     icon,
     label,
@@ -219,29 +256,11 @@ export default function MobileDock({
             style={{ transitionDelay: hidden ? "0ms" : `${swapDelayMs}ms` }}
         >
             {inspectorMode ? (
-                <div
+                <DockDoneRow
                     key="unselect"
-                    className={
-                        "animate-in fade-in slide-in-from-bottom-4 flex h-[70px] items-center duration-200 " +
-                        // px-[13px]: the 44px pills sit centred in the 70px row,
-                        // 13px over its edge below — the same again at the sides,
-                        // so their side gaps match the gap under them.
-                        (techniqueSwitcher ? "w-full justify-between px-[13px]" : "")
-                    }
-                >
-                    {techniqueSwitcher && (
-                        <div className="dock-technique-in">{techniqueSwitcher}</div>
-                    )}
-                    <button
-                        type="button"
-                        onClick={onUnselect}
-                        className="inline-flex h-fit min-h-10 w-fit cursor-pointer items-center justify-center gap-2 rounded-3xl bg-black px-4 py-3 text-xs font-semibold text-white active:bg-black"
-                        style={cardShadow}
-                    >
-                        Done
-                        <CheckIcon />
-                    </button>
-                </div>
+                    techniqueSwitcher={techniqueSwitcher}
+                    onUnselect={onUnselect}
+                />
             ) : (
                 <div
                     key="main"

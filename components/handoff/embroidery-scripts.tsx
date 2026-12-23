@@ -312,8 +312,36 @@ const SWITCH_ON = timeline(
   ...click({ x: 0.82, y: 0.25 }, {}, 900)
 )
 
-export function SwitchOnScene({ product }: SceneProps) {
-  return <Scene product={product} steps={SWITCH_ON_STEPS} initial={SWITCH_ON_START} {...SWITCH_ON} />
+// On a phone the switcher is in the dock only while a design is selected, so
+// the design starts selected; with the size message up the dock has made way
+// (no Done to tap), so the tap away lands on the bare canvas.
+const SWITCH_ON_START_MOBILE: Partial<SceneState> = {
+  ...SWITCH_ON_START,
+  designs: [{ id: "a", src: MUSHROOM, cx: 0.5, cy: 0.4, size: 1.6, selected: true }],
+}
+const SWITCH_ON_MOBILE = timeline(
+  ...click({ label: "Print technique: Standard print" }, { techniqueMenu: true }, 1600),
+  ...click(
+    { button: "Embroidery" },
+    all({ step: 0, technique: "embroidery", techniqueMenu: false, ...TOO_LARGE }, design("a", selectedTooLarge)),
+    900
+  ),
+  [1200, { cursor: null }],
+  ...click({ x: 0.18, y: 0.22 }, { step: 1 }, 1600),
+  ...click({ x: 0.82, y: 0.25 }, {}, 900)
+)
+
+export function SwitchOnScene({ product, device }: SceneProps) {
+  const mobile = !!device?.mobile
+  return (
+    <Scene
+      product={product}
+      steps={SWITCH_ON_STEPS}
+      initial={mobile ? SWITCH_ON_START_MOBILE : SWITCH_ON_START}
+      device={device}
+      {...(mobile ? SWITCH_ON_MOBILE : SWITCH_ON)}
+    />
+  )
 }
 
 /* ----------------------------------------------------------- §5 resizing */
@@ -632,8 +660,30 @@ const PRINT = timeline(
   [RECOVERED_GOOD_SIZE_MS, { step: 1, green: null, row: true }]
 )
 
+// On a phone the switcher shows only beside Done, while a design is selected:
+// the dock comes back as it was, and a tap on the design shows the switch.
+const PRINT_STEPS_MOBILE: Step[] = [
+  PRINT_STEPS[0]!,
+  { when: `${RECOVERED_GOOD_SIZE_MS / 1000} s later`, then: "the dock is back" },
+  { when: "the design is tapped", then: "the switcher beside Done reads Standard print" },
+]
+const PRINT_MOBILE = timeline(
+  // The desktop beats, back to waits between them.
+  ...PRINT.beats.map((b, i, beats): [number, Update] => [b.at - (beats[i - 1]?.at ?? 0), b.set]),
+  ...click({ design: "a", at: "c" }, all({ step: 2 }, design("a", { selected: true })), 1800)
+)
+
 export function PrintScene({ product, device }: SceneProps) {
-  return <Scene product={product} steps={PRINT_STEPS} initial={PRINT_START} device={device} {...PRINT} />
+  const mobile = !!device?.mobile
+  return (
+    <Scene
+      product={product}
+      steps={mobile ? PRINT_STEPS_MOBILE : PRINT_STEPS}
+      initial={PRINT_START}
+      device={device}
+      {...(mobile ? PRINT_MOBILE : PRINT)}
+    />
+  )
 }
 
 /* -------------------------------------------------- §15 add to basket */
@@ -676,6 +726,7 @@ export function BasketScene({ product }: SceneProps) {
 export const MOBILE_SCENES = {
   "zoom-tip": ZoomTipScene,
   text: TextScene,
+  "switch-on": SwitchOnScene,
   resize: ResizeScene,
   fit: FitScene,
   group: GroupScene,

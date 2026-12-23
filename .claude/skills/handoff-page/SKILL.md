@@ -42,6 +42,48 @@ Problem, Hypothesis, What win looks like, Result — `Brief` and `BriefCard`.
   for the same upload".
 - Only signals that can actually be measured.
 
+## Inventory the behaviour before planning sections
+
+A developer rebuilds only what the handoff shows. The details that are easy to
+miss are the ones that make the feature feel right, so before choosing
+sections, read the feature's code and list everything someone would have to
+reproduce. Look in the component, its CSS (`app/globals.css` keyframes, and
+the `animate-in`, `transition-*`, `duration-*`, `delay-*` and `ease-*` classes)
+and the feature's commit messages (`git log -S<ComponentName>`).
+
+Check every one of these:
+
+- **Motion:** what enters and leaves, in what order, after what delay, and
+  with what easing. Overshoot or bounce, staggering, blur, and content that
+  eases between sizes (a pill fitting a longer or shorter label).
+- **Reduced motion:** what the feature shows instead.
+- **State it keeps or drops:** for example, a selection that survives a tap
+  on the control, or a value that resets on reopen.
+- **Gates:** where the feature is hidden or disabled (product types, modes,
+  versions, breakpoints) and what shows in its place.
+- **Edge states:** unavailable, empty, loading, too long, and a confirmation
+  before a change that can't be undone.
+
+Each item gets its own section, a step in a walkthrough, or a clause in a
+section's line. None is dropped silently. A deliberate motion detail, such as
+"waits a beat, then rises and bounces", is worth its own section.
+
+Motion shorter than about half a second can't be followed at full speed. Show
+it slowed: set `playbackRate` on the real animations (`getAnimations()`), not
+on a redrawn copy, and say the speed in the line ("shown at a fifth of its
+speed"). A motion section shows only what moves, plus the thing that triggers
+it: no phone frame, header or other chrome around it. Keep only the edge it
+moves from. Loop the trigger and the motion together.
+
+## The index card's picture
+
+The card loops one characteristic change, simply. It shows only the pieces
+that change (no product shot unless the product is the change), large enough
+to read, and it moves the way the product does. If the real control eases its
+width to fit new content, so does the picture's. Keyframes go in
+`handoff.css` as `ho-art-<slug>-*`, with a reduced-motion state that shows the
+end of the change.
+
 ## A section
 
 Sections are terse by default. Unless asked for more, a section is exactly:
