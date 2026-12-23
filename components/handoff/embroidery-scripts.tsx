@@ -459,7 +459,7 @@ const GROUP = timeline(
   [1600, { cursor: { design: "b", at: "c" }, cursorMs: 500 }],
   [700, all({ step: 1, pressed: true })],
   [200, all({ group: "blue" }, drag("b", "c", { cx: 0.84 }, 1400))],
-  [700, { group: "orange", issue: "too-large", combination: true, row: false }],
+  [700, { ...TOO_LARGE, group: "orange", combination: true }],
   [1300, release],
   [1800, { pressed: true }],
   [200, all({ step: 2 }, drag("b", "c", { cx: 0.6 }, 1200))],
